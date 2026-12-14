@@ -1,0 +1,56 @@
+{
+  "episode": "demo-notes-ek398s",
+  "intake": "../tiktok/tri-lowtech/edits/ban-phim-ek398s/intake/intake.json",
+  "notes": "../tiktok/tri-lowtech/edits/ban-phim-ek398s/studio-observations.json",
+  "question": "EK398S gõ nghe thế nào trên bàn làm việc?",
+  "takeaway": "Thấy cụm số, đèn dưới phím và nghe thử tiếng gõ tại bàn.",
+  "min_duration": 30,
+  "target_duration": 32,
+  "caption_readability": true,
+  "creative_direction": {"format": "unboxing", "finish": "auto"},
+  "music": {"file": "assets/studio/music/desk-grid.wav", "fade_out": 1.2},
+  "source_defaults": {
+    "IMG_3099.MOV": {"screen_blur": [{"points": [[0.026, 0.201], [0.617, 0.206], [0.584, 0.39], [0.127, 0.472]], "sigma": 12, "feather": 0.009}], "zoom": 1.45, "anchor_x": 0.83, "anchor_y": 0.9},
+    "IMG_3100.MOV": {"screen_blur": [{"points": [[0, 0.151], [0.522, 0.168], [0.5, 0.368], [0, 0.462]], "sigma": 13, "feather": 0.009}], "zoom": 1.36, "anchor_x": 0.76, "anchor_y": 0.93},
+    "IMG_3102.MOV": {"screen_blur": [{"points": [[0.143, 0.321], [0.614, 0.318], [0.583, 0.476], [0.176, 0.54]], "sigma": 13, "feather": 0.009}], "zoom": 1.4, "anchor_x": 0.83, "anchor_y": 0.9},
+    "IMG_3106.MOV": {"screen_blur": [{"points": [[0.382, 0.319], [0.758, 0.323], [0.724, 0.442], [0.388, 0.456]], "sigma": 9, "feather": 0.009}, {"points": [[0.028, 0.445], [0.282, 0.426], [0.305, 0.513], [0.072, 0.546]], "sigma": 9, "feather": 0.009}]},
+    "IMG_3107.MOV": {"screen_blur": [{"points": [[0.373, 0.32], [0.767, 0.321], [0.712, 0.469], [0.369, 0.534]], "sigma": 12, "feather": 0.009}], "zoom": 1.32, "anchor_x": 0.88, "anchor_y": 0.92}
+  },
+  "beats": [
+    {
+      "id": "go-mo", "stage": "hook", "purpose": "Vào ngay bằng tiếng phím ở góc cao.",
+      "queries": ["gõ góc cao"], "audio_role": "proof",
+      "caption_intents": [{"purpose": "hook", "text": "Gõ thử EK398S", "start": 0.12, "end": 3.2}]
+    },
+    {
+      "id": "mo-hop", "stage": "context", "purpose": "Cho xem mã trên hộp.", "queries": ["model"],
+      "frame_edit": {"source": "IMG_3099.MOV", "at": 15.42, "duration": 2.7, "phase": 0.76}
+    },
+    {
+      "id": "nhac-phim", "stage": "context", "purpose": "Theo hai tay nhấc phím khỏi lớp bọc.",
+      "queries": ["nhấc bàn phím"], "incoming_transition": {"kind": "paper_edge", "frames": 10}
+    },
+    {
+      "id": "cum-so", "stage": "detail", "purpose": "Nhìn mép phải bàn phím.", "queries": ["cụm phím số"],
+      "detail_insert": {"source": "IMG_3099.MOV", "at": 73.43, "duration": 1.15, "zoom": 1.38, "focus": [0.76, 0.41]},
+      "caption_intents": [{"purpose": "proof", "text": "Cụm số bên phải", "start": 1.6, "end": 3.53}]
+    },
+    {
+      "id": "dat-len-ban", "stage": "proof", "purpose": "Giữ đến lúc cả hai tay buông.",
+      "queries": ["trượt bàn phím"],
+      "frame_edit": {"source": "IMG_3100.MOV", "at": 41, "duration": 4.5, "phase": 0.25}
+    },
+    {
+      "id": "len-den", "stage": "proof", "purpose": "Thấy đèn lúc xoay mặt phím lên.",
+      "queries": ["đèn dưới phím"], "incoming_transition": {"kind": "dissolve", "frames": 6}
+    },
+    {
+      "id": "go-thu", "stage": "proof", "purpose": "Nghe tiếng gõ thật ở bàn.",
+      "queries": ["tiếng gõ thật", "gõ góc cao"], "audio_role": "proof"
+    },
+    {
+      "id": "toan-canh", "stage": "close", "purpose": "Giữ cả góc bàn khi đèn nền đổi màu.",
+      "queries": ["góc bàn lên đèn"], "audio_role": "ambience", "fade_out": 0.35
+    }
+  ]
+}

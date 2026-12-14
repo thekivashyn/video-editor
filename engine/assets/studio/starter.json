@@ -1,0 +1,446 @@
+{
+  "version": 1,
+  "origin": "workspace-original",
+  "provenance": "Original procedurally synthesized sound, vector guides and caption surfaces. Recipes are stored alongside the catalog.",
+  "entries": [
+    {
+      "id": "desk-grid",
+      "kind": "music",
+      "file": "music/desk-grid.wav",
+      "tags": [
+        "desk",
+        "space",
+        "measure",
+        "review",
+        "assembly",
+        "workbench"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Bass ấm, piano điện ngắn, nhịp lệch nhẹ. Dùng khi cho thấy đồ vật trong không gian bàn.",
+      "duration": 40.65,
+      "bpm": 96
+    },
+    {
+      "id": "caliper-index",
+      "kind": "sfx",
+      "file": "sfx/caliper-index.wav",
+      "tags": [
+        "measure",
+        "width",
+        "desk",
+        "index",
+        "detail",
+        "space"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Một dấu ngắn, khô cho lúc nhãn kích thước xuất hiện.",
+      "purposes": [
+        "detail"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "matrix-confirm",
+      "kind": "sfx",
+      "file": "sfx/matrix-confirm.wav",
+      "tags": [
+        "screen",
+        "ui",
+        "select",
+        "confirm",
+        "toggle",
+        "interface"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech"
+      ],
+      "use": "Tín hiệu xác nhận giao diện hai âm bồi.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "porcelain-mark",
+      "kind": "sfx",
+      "file": "sfx/porcelain-mark.wav",
+      "tags": [
+        "detail",
+        "macro",
+        "material",
+        "reveal"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Dấu sáng với đuôi ngân cho chi tiết vật liệu.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "walnut-stop",
+      "kind": "sfx",
+      "file": "sfx/walnut-stop.wav",
+      "tags": [
+        "assembly",
+        "tactile",
+        "finish",
+        "desk",
+        "wood"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Dấu trầm ngắn cho đoạn hoàn thiện.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "linen-turn",
+      "kind": "sfx",
+      "file": "sfx/linen-turn.wav",
+      "tags": [
+        "fabric",
+        "soft",
+        "unbox",
+        "travel",
+        "transition"
+      ],
+      "channels": [
+        "vochongconhau",
+        "tri-lowtech"
+      ],
+      "use": "Lớp xào nhẹ, hợp đổi hướng hay mở cảnh mới.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "air-cut",
+      "kind": "sfx",
+      "file": "sfx/air-cut.wav",
+      "tags": [
+        "quick",
+        "whip",
+        "pan",
+        "transition",
+        "tech"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Vệt khí ngắn, ít đuôi, cho cú lia nhanh.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "shutter-fold",
+      "kind": "sfx",
+      "file": "sfx/shutter-fold.wav",
+      "tags": [
+        "camera",
+        "chapter",
+        "transition",
+        "travel",
+        "photo"
+      ],
+      "channels": [
+        "vochongconhau",
+        "tri-lowtech"
+      ],
+      "use": "Vệt nhiễu có nhịp, dùng cho cắt sang một ảnh hoặc góc mới.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "chapter-lift",
+      "kind": "sfx",
+      "file": "sfx/chapter-lift.wav",
+      "tags": [
+        "chapter",
+        "title",
+        "open",
+        "reveal"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech"
+      ],
+      "use": "Hai nốt đi lên đặt ở tiêu đề chương.",
+      "purposes": [
+        "reveal",
+        "transition"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "soft-resolve",
+      "kind": "sfx",
+      "file": "sfx/soft-resolve.wav",
+      "tags": [
+        "ending",
+        "close",
+        "resolve",
+        "finish"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu",
+        "vochongconhau"
+      ],
+      "use": "Hai nốt hạ dần để chốt cảnh.",
+      "purposes": [
+        "reveal",
+        "transition"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "route-turn",
+      "kind": "sfx",
+      "file": "sfx/route-turn.wav",
+      "tags": [
+        "route",
+        "location",
+        "turn",
+        "travel"
+      ],
+      "channels": [
+        "vochongconhau"
+      ],
+      "use": "Ba nốt bẻ hướng cho mốc địa điểm mới.",
+      "purposes": [
+        "transition",
+        "reveal"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "width-span",
+      "kind": "graphic",
+      "file": "graphics/width-span.png",
+      "tags": [
+        "measure",
+        "width",
+        "space",
+        "desk"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Đường đánh dấu hai đầu cho cảnh tĩnh so chiều ngang."
+    },
+    {
+      "id": "compare-divider",
+      "kind": "graphic",
+      "file": "graphics/compare-divider.png",
+      "tags": [
+        "compare",
+        "before",
+        "after",
+        "split"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu",
+        "vochongconhau"
+      ],
+      "use": "Đường phân chia cho hai khung đã canh cạnh nhau."
+    },
+    {
+      "id": "detail-corners",
+      "kind": "graphic",
+      "file": "graphics/detail-corners.png",
+      "tags": [
+        "detail",
+        "focus",
+        "macro"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Bốn góc giữ vùng giao diện hoặc một chi tiết tĩnh."
+    },
+    {
+      "id": "signal-grid",
+      "kind": "texture",
+      "file": "textures/signal-grid.png",
+      "tags": [
+        "screen",
+        "interface",
+        "ui",
+        "tutorial",
+        "tech",
+        "paper",
+        "review"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Lưới mực xanh cho nhãn giao diện, kết nối hoặc quy trình số.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "bench-ticks",
+      "kind": "texture",
+      "file": "textures/bench-ticks.png",
+      "tags": [
+        "assembly",
+        "setup",
+        "measure",
+        "workbench",
+        "build",
+        "paper",
+        "review"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Vạch chia nâu cho nhãn các bước lắp, chỉnh vị trí hoặc ước bề ngang.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "kraft-fibre",
+      "kind": "texture",
+      "file": "textures/kraft-fibre.png",
+      "tags": [
+        "unboxing",
+        "unbox",
+        "packaging",
+        "tactile",
+        "paperboard",
+        "paper",
+        "review"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Sớ giấy ấm cho nhãn lớp gói, vật liệu và cảm giác cầm.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "brushed-alloy",
+      "kind": "texture",
+      "file": "textures/brushed-alloy.png",
+      "tags": [
+        "comparison",
+        "compare",
+        "finish",
+        "material",
+        "metal",
+        "paper",
+        "review"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Vân xước ngang màu than cho nhãn đối chiếu bề mặt, chất hoàn thiện.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "paper-edge-swish",
+      "kind": "sfx",
+      "file": "sfx/paper-edge-swish.wav",
+      "tags": [
+        "paper-edge",
+        "paper",
+        "friction",
+        "material-join"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Tiếng miết giấy dịch nhẹ qua stereo, hãm bằng âm trầm ở mép chuyển cảnh.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.54
+    },
+    {
+      "id": "split-slide-tick",
+      "kind": "sfx",
+      "file": "sfx/split-slide-tick.wav",
+      "tags": [
+        "split-slide",
+        "panel",
+        "glide",
+        "material-join"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Hai lớp trượt nối nhau từ trái sang phải, khép bằng một tiếng chốt dịu.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.47
+    }
+  ]
+}

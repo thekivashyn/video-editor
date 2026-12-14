@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';media-src 'self' file:;style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>So khung hình</title>
+<style>
+:root{color-scheme:dark;--mint:#adf2bc;--line:#35383b;--soft:#afb4b5;--mono:ui-monospace,SFMono-Regular,monospace}
+*{box-sizing:border-box}
+body{background:#101113;color:#f9f8f2;margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+main{width:min(95%,1660px);margin:0 auto;padding:26px 0 32px}
+header,.bar,figcaption,.transport,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header,figcaption,footer{justify-content:space-between}
+header{margin-bottom:24px}
+h1{font-size:clamp(24px,3vw,38px);letter-spacing:-.035em;margin:4px 0 0;line-height:1.2}
+.eyebrow{color:var(--mint);text-transform:uppercase;font:600 12px var(--mono);letter-spacing:.12em}
+#format,small{color:var(--soft);font:13px var(--mono)}
+#grid{display:grid;gap:16px;align-items:center}
+figure{min-width:0;margin:0;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between}
+video{width:100%;display:block;border-radius:10px;max-height:58vh;object-fit:contain;background:#08090a}
+figcaption{padding:12px 1px;gap:5px;font:600 14px var(--mono)}
+a{color:var(--mint);text-decoration:none;font:500 14px system-ui}
+a:hover{text-decoration:underline}
+button{font:inherit;color:inherit;border-radius:8px;background:#282b30;padding:10px 16px;border:none;cursor:pointer}
+button:hover{color:var(--mint);background:#303b35}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+button:disabled{opacity:.5;cursor:wait}
+#play{min-width:92px;background:var(--mint);color:#122117;font-weight:650}
+.transport{padding-top:16px;gap:9px;font-variant-numeric:tabular-nums}
+output{font:14px var(--mono)}
+#seek{flex:1;accent-color:var(--mint);min-width:120px;cursor:pointer}
+.bar{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+#chapters{display:flex;width:100%;gap:4px}
+#chapters button{height:19px;border-radius:4px;padding:0;min-width:2px}
+#chapters button[aria-current=true]{background:var(--mint)}
+#caption{margin:0;font-weight:550}
+#status{color:#f3d08a}
+footer{margin-top:18px}
+@media(max-width:720px){
+  main{width:92%;padding:16px 0}header{margin-bottom:14px}#grid{display:flex;align-items:stretch;gap:14px;overflow:auto;scroll-snap-type:x mandatory}
+  figure{flex:0 0 87%;scroll-snap-align:center}video{height:48vh}button{padding:9px 12px}
+  #seek{order:-1;min-width:100%;margin:0 0 8px}output{font-size:12px}small{display:none}
+}
+</style>
+<main>
+<header><div><div class="eyebrow">Bàn duyệt &nbsp; / &nbsp; So khung hình</div><h1 id="title"></h1></div><span id="format"></span></header>
+<section id="grid" aria-label="Các bản dựng"></section>
+<div class="transport">
+  <button id="play" disabled>Phát</button>
+  <button id="prev" aria-label="Lùi một khung">−1f</button>
+  <button id="next" aria-label="Tiến một khung">+1f</button>
+  <input type="range" value="0" min="0" step="1" id="seek" aria-label="Khung hình">
+  <output id="clock"></output><button id="mute">Tắt tiếng</button>
+</div>
+<div class="bar"><div id="chapters" aria-label="Chọn cảnh"></div><p id="caption"></p></div>
+<footer><small>Space · Phát / dừng &nbsp; ← → · Từng khung &nbsp; M · Tiếng</small><span role="status" id="status"></span></footer>
+</main>
+<script id="payload" type="application/json">__COMPARISON__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const {title,editions,chapters,frames,fps}=JSON.parse($("payload").textContent);
+const stamp=n=>[Math.floor(n/(60*fps)),Math.floor(n/fps)%60,n%fps].map(x=>String(x).padStart(2,"0")).join(":");
+document.title=$("title").textContent=title;
+$("format").textContent=editions.length+" tỷ lệ  ·  "+frames+" frame  ·  "+fps+" fps";
+$("seek").max=frames-1;
+const weights=editions.map(({aspect})=>{const [w,h]=aspect.split(":");return w/h});
+const cols=weights.length>3?Math.ceil(weights.length/2):weights.length;
+$("grid").style.gridTemplateColumns=weights.slice(0,cols).map((n,i)=>Math.max(n,weights[i+cols]||0)+"fr").join(" ");
+let playing=false,ready=0,failed=false,active=-1;
+const videos=editions.map(({aspect,video,desk},i)=>{
+  const figure=document.createElement("figure"),player=document.createElement("video");
+  const bar=document.createElement("figcaption"),link=document.createElement("a");
+  link.textContent="Duyệt riêng ↗";link.href=desk;link.target="_blank";link.rel="noopener";
+  bar.append(aspect,link);player.muted=i!==0;player.playsInline=true;player.preload="auto";
+  player.style.aspectRatio=weights[i];figure.append(player,bar);$("grid").append(figure);
+  player.onloadedmetadata=()=>{
+    if(Math.abs(player.duration-frames/fps)>0.08){error("Thời lượng "+aspect+" không khớp.");return}
+    if(++ready===editions.length&&!failed)$("play").disabled=false;
+  };
+  player.onerror=()=>error("Thiếu video "+aspect+". Kiểm tra đường dẫn MP4.");
+  player.src=video;
+  return player;
+});
+const main=videos[0];
+const markers=chapters.map(({frame,title},i)=>{
+  const b=document.createElement("button");
+  b.title=(i+1)+" · "+title;b.setAttribute("aria-label",b.title);
+  b.style.flexGrow=(chapters[i+1]?.frame??frames)-frame;
+  b.onclick=()=>seek(frame);$("chapters").append(b);return b;
+});
+function current(){return Math.min(frames-1,Math.floor(main.currentTime*fps+.0001))}
+function paint(n){
+  $("clock").textContent=stamp(n)+" / "+stamp(frames);
+  $("seek").value=n;
+  const i=chapters.findLastIndex(c=>c.frame<=n);
+  if(i!==active){
+    active=i;
+    markers.forEach((b,k)=>b.setAttribute("aria-current",k===i));
+    $("caption").textContent="Cảnh "+(i+1)+"  /  "+chapters[i].title;
+  }
+}
+function stop(){
+  playing=false;$("play").textContent="Phát";
+  for(const v of videos)v.pause();
+}
+function seek(n){
+  stop();n=Math.max(0,Math.min(frames-1,n));
+  for(const v of videos)v.currentTime=(n+.001)/fps;
+  paint(n);
+}
+function error(text){stop();failed=true;$("play").disabled=true;$("status").textContent=text}
+function tick(){
+  if(!playing)return;
+  if(main.ended){seek(frames-1);return}
+  paint(current());
+  for(const v of videos.slice(1)){
+    if(!v.seeking && Math.abs(v.currentTime-main.currentTime)>2/fps)v.currentTime=main.currentTime;
+  }
+  requestAnimationFrame(tick);
+}
+function toggle(){
+  if($("play").disabled)return;
+  if(playing){seek(current());return}
+  if(current()===frames-1)seek(0);
+  playing=true;$("play").textContent="Dừng";
+  Promise.all(videos.map(v=>v.play())).catch(()=>{if(playing)error("Trình duyệt không phát được video.")});
+  requestAnimationFrame(tick);
+}
+$("play").onclick=toggle;
+$("seek").oninput=e=>seek(Number(e.target.value));
+$("prev").onclick=()=>seek(current()-1);$("next").onclick=()=>seek(current()+1);
+$("mute").onclick=()=>{main.muted=!main.muted;$("mute").textContent=main.muted?"Bật tiếng":"Tắt tiếng"};
+document.addEventListener("keydown",e=>{
+  if(e.metaKey||e.altKey||e.ctrlKey||e.target.matches("input,a")||(e.target.matches("button")&&e.code==="Space"))return;
+  if(e.code==="Space")toggle();
+  else if(e.code==="ArrowLeft"||e.code==="ArrowRight")seek(current()+(e.code==="ArrowRight"?1:-1));
+  else if(e.code==="KeyM")$("mute").click();
+  else return;
+  e.preventDefault();
+});
+paint(0);
+</script>
+</html>

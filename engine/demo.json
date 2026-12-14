@@ -1,0 +1,27 @@
+{
+  "channel": "tri-lowtech",
+  "clips": [
+    {
+      "file": "../tiktok/tri-lowtech/raw/8-12-2026/IMG_3090.MOV",
+      "in": 1,
+      "out": 4,
+      "source_db": -15
+    },
+    {
+      "file": "../tiktok/tri-lowtech/raw/8-12-2026/IMG_3096.MOV",
+      "in": 1,
+      "out": 5,
+      "zoom": 1.04,
+      "fade_out": 0.25
+    }
+  ],
+  "sfx": [
+    { "id": "tap", "at": 0.18 },
+    { "id": "whoosh", "at": 2.82 },
+    { "id": "chime", "at": 5.70 }
+  ],
+  "captions": [
+    { "start": 0.40, "end": 3.00, "text": "Bản dựng thử • Âm thanh" },
+    { "start": 3.00, "end": 6.70, "text": "Phụ đề tiếng Việt theo từng cảnh" }
+  ]
+}

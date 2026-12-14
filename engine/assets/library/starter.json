@@ -1,0 +1,1114 @@
+{
+  "version": 1,
+  "checked": "2026-12-13",
+  "groups": {
+    "funked-up": {
+      "name": "Funked Up",
+      "author": "Joth",
+      "page": "https://opengameart.org/content/funked-up",
+      "file_url": "https://opengameart.org/sites/default/files/Funked%20Up.mp3",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "419a3ae970adc52ee86c814fd4619f51ef0c1315249fc5dddffd12b8b3447a12",
+      "source_sha256": "57cd81254a0f4e068535c5421f93b586514332ad2377f81aea190dd91659fff3",
+      "source_bytes": 1329549
+    },
+    "forest-ambience": {
+      "name": "Forest Ambience",
+      "author": "TinyWorlds",
+      "page": "https://opengameart.org/content/forest-ambience",
+      "file_url": "https://opengameart.org/sites/default/files/Forest_Ambience.mp3",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "181c65d4ebb64b305483cfb1b0a783bac76202c7e066722af138ceb459fd1d8e",
+      "source_sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+      "source_bytes": 716670
+    },
+    "interface": {
+      "name": "Interface Sounds",
+      "author": "Kenney",
+      "page": "https://opengameart.org/content/interface-sounds",
+      "file_url": "https://opengameart.org/sites/default/files/kenney_interfaceSounds.zip",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "362479011c3b8b2ffec51e3aed45d0f2baafe95c54526758ebfadbf297becc38",
+      "source_sha256": "f2193d072726d6758a5f7871b2dcc54dcce0d5c35c6f0a62f92549b327c81232",
+      "source_bytes": 834536
+    },
+    "foley": {
+      "name": "100 CC0 SFX",
+      "author": "rubberduck",
+      "page": "https://opengameart.org/content/100-cc0-sfx",
+      "file_url": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "0129b2c50984e3ce44ed1db37461e7e58166ee7004c724314d0ccf80f83e1694",
+      "source_sha256": "a5c135878c132f1c59cca54e60061c296cd0ac27ad031ca2c41b8cd5cab3c706",
+      "source_bytes": 2921904
+    },
+    "swishes": {
+      "name": "Swishes Sound Pack",
+      "author": "artisticdude",
+      "page": "https://opengameart.org/content/swishes-sound-pack",
+      "file_url": "https://opengameart.org/sites/default/files/swishes.zip",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "dc5e209353d82b8a513648dfb342d314ff53efcfbc9363c2ab4ab837bb95f8c7",
+      "source_sha256": "7980215241b739a787dcf26f660ce510bb237900968789395a86911619795693",
+      "source_bytes": 385150
+    },
+    "particle": {
+      "name": "Particle Pack (80+ sprites)",
+      "author": "Kenney",
+      "page": "https://opengameart.org/content/particle-pack-80-sprites",
+      "file_url": "https://opengameart.org/sites/default/files/kenney_particlePack.zip",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "e1dd458cee79ecb1dc9511dbb7d1c55b50caf6392693b4cb926579d82054f9d1",
+      "source_sha256": "163b839ba7f62f8a420da93a62beaa80013588d5d6b1eb30841e1a553635ad70",
+      "source_bytes": 9760286
+    },
+    "icon": {
+      "name": "Game icons",
+      "author": "Kenney",
+      "page": "https://opengameart.org/content/game-icons",
+      "file_url": "https://opengameart.org/sites/default/files/Kenney_gameIcons.zip",
+      "license": "CC0 1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "page_sha256": "a5b40e5aec38c02d5e5a0240afffd4943b5600a28d763eb66590fdbe5f81b819",
+      "source_sha256": "7a86d8d58e0b851e22004b3c70bf90b003632bbf9ac633424daa3bb17d9e7e4e",
+      "source_bytes": 1045980
+    },
+    "studio": {
+      "name": "Studio Originals",
+      "author": "Workspace",
+      "page": "../studio/README.md",
+      "license": "workspace-original"
+    }
+  },
+  "entries": [
+    {
+      "id": "forest-ambience",
+      "kind": "ambience",
+      "group": "forest-ambience",
+      "title": "Forest Ambience",
+      "file": "library/ambience/forest-ambience.mp3",
+      "sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+      "bytes": 716670,
+      "tags": [
+        "woods",
+        "forest",
+        "loop",
+        "nature",
+        "rừng cây",
+        "lặp",
+        "thiên nhiên"
+      ],
+      "member": "Forest_Ambience.mp3",
+      "source_sha256": "9850aa1d0d5d66bd9c5daf8bb77c6d852e01f2f4de22f283bd5621e8bed13b75",
+      "use": "Nền rừng cho đoạn chuyển.",
+      "duration": 44.736
+    },
+    {
+      "id": "compare-divider",
+      "kind": "graphic",
+      "group": "studio",
+      "title": "Compare Divider",
+      "file": "studio/graphics/compare-divider.png",
+      "sha256": "4b382d9be970ff61187d454aea91b6468630822efb813a522408c06bbf18727e",
+      "bytes": 10356,
+      "tags": [
+        "compare",
+        "before",
+        "after",
+        "split"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu",
+        "vochongconhau"
+      ],
+      "use": "Đường phân chia cho hai khung đã canh cạnh nhau.",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "detail-corners",
+      "kind": "graphic",
+      "group": "studio",
+      "title": "Detail Corners",
+      "file": "studio/graphics/detail-corners.png",
+      "sha256": "2800db3dcdac13f384181c331deaf1a042ef8ef552fd1a10c1cfeaf53546da06",
+      "bytes": 9299,
+      "tags": [
+        "detail",
+        "focus",
+        "macro"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Bốn góc giữ vùng giao diện hoặc một chi tiết tĩnh.",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "icon-checkmark",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Checkmark",
+      "file": "library/graphic/icon-checkmark.png",
+      "sha256": "00e3025322ddb4948598b7fb8d385762073de7b2b534d2cfd44372072608a92a",
+      "bytes": 15751,
+      "tags": [
+        "icon",
+        "checkmark",
+        "biểu tượng",
+        "dấu tích"
+      ],
+      "member": "PNG/White/2x/checkmark.png",
+      "source_sha256": "00e3025322ddb4948598b7fb8d385762073de7b2b534d2cfd44372072608a92a",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-gear",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Gear",
+      "file": "library/graphic/icon-gear.png",
+      "sha256": "50b313ffe97db1733e529d5b0f5ac91eed5c0c8ffee1034bbb7766508e4f720c",
+      "bytes": 16228,
+      "tags": [
+        "icon",
+        "gear",
+        "biểu tượng",
+        "cài đặt"
+      ],
+      "member": "PNG/White/2x/gear.png",
+      "source_sha256": "50b313ffe97db1733e529d5b0f5ac91eed5c0c8ffee1034bbb7766508e4f720c",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-mouse",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Mouse",
+      "file": "library/graphic/icon-mouse.png",
+      "sha256": "c7e65a3698530fe7183ae03f1559476ad326a267598ef71a78cc30a5da1007fb",
+      "bytes": 15695,
+      "tags": [
+        "icon",
+        "mouse",
+        "biểu tượng",
+        "chuột"
+      ],
+      "member": "PNG/White/2x/mouse.png",
+      "source_sha256": "c7e65a3698530fe7183ae03f1559476ad326a267598ef71a78cc30a5da1007fb",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-power",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Power",
+      "file": "library/graphic/icon-power.png",
+      "sha256": "afb30d057282be0d610e789d1dcc156a91b2f1f2d31e412041c6652ec36a8153",
+      "bytes": 16006,
+      "tags": [
+        "icon",
+        "power",
+        "biểu tượng"
+      ],
+      "member": "PNG/White/2x/power.png",
+      "source_sha256": "afb30d057282be0d610e789d1dcc156a91b2f1f2d31e412041c6652ec36a8153",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-scroll-vertical",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Scroll Vertical",
+      "file": "library/graphic/icon-scroll-vertical.png",
+      "sha256": "227d5e4f68ba146225c0e0102bd3b6273716805f315203f3e2a420cd36c75317",
+      "bytes": 15393,
+      "tags": [
+        "icon",
+        "scroll-vertical",
+        "scroll",
+        "vertical",
+        "biểu tượng",
+        "cuộn màn hình",
+        "dọc"
+      ],
+      "member": "PNG/White/2x/scrollVertical.png",
+      "source_sha256": "227d5e4f68ba146225c0e0102bd3b6273716805f315203f3e2a420cd36c75317",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-shopping-cart",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Shopping Cart",
+      "file": "library/graphic/icon-shopping-cart.png",
+      "sha256": "bffd4a2e83af3a8928363e8e628639924d54f08ba8b2bc88c46e7ecf4f5008ed",
+      "bytes": 15518,
+      "tags": [
+        "icon",
+        "shopping-cart",
+        "shopping",
+        "cart",
+        "biểu tượng",
+        "giỏ hàng"
+      ],
+      "member": "PNG/White/2x/shoppingCart.png",
+      "source_sha256": "bffd4a2e83af3a8928363e8e628639924d54f08ba8b2bc88c46e7ecf4f5008ed",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-warning",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Warning",
+      "file": "library/graphic/icon-warning.png",
+      "sha256": "dcd64b5bbf8073c222581e7da1ce74ad29d64762345ff5825300b823b3fba8f5",
+      "bytes": 15751,
+      "tags": [
+        "icon",
+        "warning",
+        "biểu tượng"
+      ],
+      "member": "PNG/White/2x/warning.png",
+      "source_sha256": "dcd64b5bbf8073c222581e7da1ce74ad29d64762345ff5825300b823b3fba8f5",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "icon-wrench",
+      "kind": "graphic",
+      "group": "icon",
+      "title": "Icon Wrench",
+      "file": "library/graphic/icon-wrench.png",
+      "sha256": "024ffc10111b23b5f3fcf820cbb1959942cbfe54a4466141d7d6a8df1fa21db2",
+      "bytes": 15771,
+      "tags": [
+        "icon",
+        "wrench",
+        "biểu tượng"
+      ],
+      "member": "PNG/White/2x/wrench.png",
+      "source_sha256": "024ffc10111b23b5f3fcf820cbb1959942cbfe54a4466141d7d6a8df1fa21db2",
+      "use": "PNG nền trong, đặt theo khung hình.",
+      "size": [
+        100,
+        100
+      ]
+    },
+    {
+      "id": "particle-star-01",
+      "kind": "graphic",
+      "group": "particle",
+      "title": "Particle Star 01",
+      "file": "library/graphic/particle-star-01.png",
+      "sha256": "fa4440aefefcf5eea5cb816194a216d865e241fc1c8794ed526dc006ac9bd397",
+      "bytes": 29258,
+      "tags": [
+        "particle",
+        "star",
+        "hạt",
+        "ngôi sao"
+      ],
+      "member": "PNG/star_01.png",
+      "source_sha256": "fa4440aefefcf5eea5cb816194a216d865e241fc1c8794ed526dc006ac9bd397",
+      "use": "Nền đen. Engine tự tách nền. Trong CapCut và After Effects chọn hòa trộn Screen.",
+      "size": [
+        512,
+        512
+      ]
+    },
+    {
+      "id": "width-span",
+      "kind": "graphic",
+      "group": "studio",
+      "title": "Width Span",
+      "file": "studio/graphics/width-span.png",
+      "sha256": "1dae441a21e574816426e75d0238a7e0570f2d28f8d56ede2cf70f2f36dcfe6d",
+      "bytes": 8858,
+      "tags": [
+        "measure",
+        "width",
+        "space",
+        "desk",
+        "bàn làm việc"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Đường đánh dấu hai đầu cho cảnh tĩnh so chiều ngang.",
+      "size": [
+        1080,
+        1920
+      ]
+    },
+    {
+      "id": "desk-grid",
+      "kind": "music",
+      "group": "studio",
+      "title": "Desk Grid",
+      "file": "studio/music/desk-grid.wav",
+      "sha256": "ba7bdaebb7fccdc09a975ecedcb7bf80674601649f5a27b4a6418316bb50a6a0",
+      "bytes": 7804844,
+      "tags": [
+        "desk",
+        "space",
+        "measure",
+        "review",
+        "assembly",
+        "workbench",
+        "bàn làm việc",
+        "đánh giá",
+        "lắp ráp",
+        "lofi"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Bass ấm, piano điện ngắn, nhịp lệch nhẹ. Dùng khi cho thấy đồ vật trong không gian bàn.",
+      "duration": 40.65,
+      "bpm": 96,
+      "genre": "lofi",
+      "analysis": {
+        "bpm": 128,
+        "pulse": 0.236,
+        "attack": 0.2435,
+        "cue_in": 1.04,
+        "rms_dbfs": -18.0
+      },
+      "pcm8k_sha256": "130529edb08a2432f5291fe88f8f80a227d0b7d2eec4fdaf627da4b6034c6314"
+    },
+    {
+      "id": "funked-up",
+      "kind": "music",
+      "group": "funked-up",
+      "title": "Funked Up",
+      "file": "library/music/funked-up.mp3",
+      "sha256": "57cd81254a0f4e068535c5421f93b586514332ad2377f81aea190dd91659fff3",
+      "bytes": 1329549,
+      "tags": [
+        "funk",
+        "groove",
+        "bass",
+        "loop",
+        "lặp"
+      ],
+      "member": "Funked%20Up.mp3",
+      "source_sha256": "57cd81254a0f4e068535c5421f93b586514332ad2377f81aea190dd91659fff3",
+      "use": "So sánh, thay đổi góc quay theo nhịp bass.",
+      "duration": 66.27265,
+      "genre": "funk",
+      "analysis": {
+        "bpm": 87,
+        "pulse": 0.455,
+        "attack": 0.2991,
+        "cue_in": 6.93,
+        "rms_dbfs": -13.6
+      },
+      "pcm8k_sha256": "46b2e3ee4f825260ba92adba28e964569c29e13ed11658579558e5b4d260bf54"
+    },
+    {
+      "id": "air-cut",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Air Cut",
+      "file": "studio/sfx/air-cut.wav",
+      "sha256": "467075798fe30c4df7ec566a3d7be58efb42d9eac3e955b9a410e44b3f9567a0",
+      "bytes": 65324,
+      "tags": [
+        "quick",
+        "whip",
+        "pan",
+        "transition",
+        "tech",
+        "chuyển cảnh",
+        "công nghệ"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Vệt khí ngắn, ít đuôi, cho cú lia nhanh.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "caliper-index",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Caliper Index",
+      "file": "studio/sfx/caliper-index.wav",
+      "sha256": "d5c901ba71ed97a95a31dceb072568fc33ac0663f4a76073e54bd85cd4eae9b9",
+      "bytes": 53804,
+      "tags": [
+        "measure",
+        "width",
+        "desk",
+        "index",
+        "detail",
+        "space",
+        "bàn làm việc"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Một dấu ngắn, khô cho lúc nhãn kích thước xuất hiện.",
+      "purposes": [
+        "detail"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "chapter-lift",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Chapter Lift",
+      "file": "studio/sfx/chapter-lift.wav",
+      "sha256": "ab03bfa524f9ec155d6af1f4c3b3c54638eb6f7bb4e241a6f1f83096337f03af",
+      "bytes": 192044,
+      "tags": [
+        "chapter",
+        "title",
+        "open",
+        "reveal",
+        "mở"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech"
+      ],
+      "use": "Hai nốt đi lên đặt ở tiêu đề chương.",
+      "purposes": [
+        "reveal",
+        "transition"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "foley-paper-01",
+      "kind": "sfx",
+      "group": "foley",
+      "title": "Foley Paper 01",
+      "file": "library/sfx/foley-paper-01.wav",
+      "sha256": "64cb9d8d4912a22d76831fb862e784ef364f3d077644ce9bf8aa3967b4f94887",
+      "bytes": 80902,
+      "tags": [
+        "foley",
+        "paper",
+        "tiếng giấy"
+      ],
+      "member": "paper_01.ogg",
+      "source_sha256": "b2b2b55e44761c7a45283bce0196f41f72207180fb08c970d7dcf93b705d280c",
+      "purposes": [
+        "transition",
+        "detail"
+      ],
+      "use": "Tiếng giấy. Giữ tiếng thật trong cảnh thử âm.",
+      "duration": 0.42096
+    },
+    {
+      "id": "linen-turn",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Linen Turn",
+      "file": "studio/sfx/linen-turn.wav",
+      "sha256": "18c4f2b5f605fe7532523c355c614f2ed94b43cc32389978d2796865f8742007",
+      "bytes": 65324,
+      "tags": [
+        "fabric",
+        "soft",
+        "unbox",
+        "travel",
+        "transition",
+        "du lịch",
+        "chuyển cảnh"
+      ],
+      "channels": [
+        "vochongconhau",
+        "tri-lowtech"
+      ],
+      "use": "Lớp xào nhẹ, hợp đổi hướng hay mở cảnh mới.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "matrix-confirm",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Matrix Confirm",
+      "file": "studio/sfx/matrix-confirm.wav",
+      "sha256": "eff9e4533b06b05ab79139442c525f762a5184223a9ec4db50c8311258cc93ba",
+      "bytes": 53804,
+      "tags": [
+        "screen",
+        "ui",
+        "select",
+        "confirm",
+        "toggle",
+        "interface",
+        "giao diện",
+        "chọn",
+        "bật tắt"
+      ],
+      "channels": [
+        "u40saphuu",
+        "tri-lowtech"
+      ],
+      "use": "Tín hiệu xác nhận giao diện hai âm bồi.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "paper-edge-swish",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Paper Edge Swish",
+      "file": "studio/sfx/paper-edge-swish.wav",
+      "sha256": "c410bc7acca38bdf1d777edebfe20d66e2cebd7aa9934d5e69db945a6add533b",
+      "bytes": 103724,
+      "tags": [
+        "paper-edge",
+        "paper",
+        "friction",
+        "material-join",
+        "tiếng giấy"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Tiếng miết giấy dịch nhẹ qua stereo, hãm bằng âm trầm ở mép chuyển cảnh.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.54
+    },
+    {
+      "id": "porcelain-mark",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Porcelain Mark",
+      "file": "studio/sfx/porcelain-mark.wav",
+      "sha256": "5e6c1a22cd1067ad2614d2cfed7b5ce09be4b87b3be29427a683a90866afcc78",
+      "bytes": 53804,
+      "tags": [
+        "detail",
+        "macro",
+        "material",
+        "reveal"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Dấu sáng với đuôi ngân cho chi tiết vật liệu.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "route-turn",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Route Turn",
+      "file": "studio/sfx/route-turn.wav",
+      "sha256": "021f32d2f9be1591e035f9f837c782f4e55ad828c76bfa6cf0f617f87c93a454",
+      "bytes": 192044,
+      "tags": [
+        "route",
+        "location",
+        "turn",
+        "travel",
+        "du lịch"
+      ],
+      "channels": [
+        "vochongconhau"
+      ],
+      "use": "Ba nốt bẻ hướng cho mốc địa điểm mới.",
+      "purposes": [
+        "transition",
+        "reveal"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "shutter-fold",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Shutter Fold",
+      "file": "studio/sfx/shutter-fold.wav",
+      "sha256": "4a566d8058fb3140bc1dff01a3dbe1a7878f08431704520af54f5caebdcf7ad7",
+      "bytes": 65324,
+      "tags": [
+        "camera",
+        "chapter",
+        "transition",
+        "travel",
+        "photo",
+        "chuyển cảnh",
+        "du lịch"
+      ],
+      "channels": [
+        "vochongconhau",
+        "tri-lowtech"
+      ],
+      "use": "Vệt nhiễu có nhịp, dùng cho cắt sang một ảnh hoặc góc mới.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.68
+    },
+    {
+      "id": "soft-resolve",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Soft Resolve",
+      "file": "studio/sfx/soft-resolve.wav",
+      "sha256": "d87d040e4264c4120b0371aed27bbba013c6129b317556415f7c6f9b640fa160",
+      "bytes": 192044,
+      "tags": [
+        "ending",
+        "close",
+        "resolve",
+        "finish",
+        "đóng"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu",
+        "vochongconhau"
+      ],
+      "use": "Hai nốt hạ dần để chốt cảnh.",
+      "purposes": [
+        "reveal",
+        "transition"
+      ],
+      "duration": 1.0
+    },
+    {
+      "id": "split-slide-tick",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Split Slide Tick",
+      "file": "studio/sfx/split-slide-tick.wav",
+      "sha256": "af3c5656f02cb1569ef9dd9e62ea764b072816236a63e0f19841bbabf08e650a",
+      "bytes": 90284,
+      "tags": [
+        "split-slide",
+        "panel",
+        "glide",
+        "material-join"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "u40saphuu"
+      ],
+      "use": "Hai lớp trượt nối nhau từ trái sang phải, khép bằng một tiếng chốt dịu.",
+      "purposes": [
+        "transition"
+      ],
+      "duration": 0.47
+    },
+    {
+      "id": "swish-swish-1",
+      "kind": "sfx",
+      "group": "swishes",
+      "title": "Swish 1",
+      "file": "library/sfx/swish-swish-1.wav",
+      "sha256": "9a15c881345c1ce1c39cc31f52f081c8c4dc81fa41111e0079400f39d3ba0e45",
+      "bytes": 34138,
+      "tags": [
+        "swish",
+        "vút"
+      ],
+      "member": "swishes/swish-1.wav",
+      "source_sha256": "9a15c881345c1ce1c39cc31f52f081c8c4dc81fa41111e0079400f39d3ba0e45",
+      "purposes": [
+        "transition"
+      ],
+      "use": "Chuyển cảnh theo chuyển động.",
+      "duration": 0.12603
+    },
+    {
+      "id": "ui-click-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Click 001",
+      "file": "library/sfx/ui-click-001.wav",
+      "sha256": "8d8cdc2e4446ae9991d94194de400f210a30c5454dec26bbdc6dcde52267e744",
+      "bytes": 9402,
+      "tags": [
+        "ui",
+        "click",
+        "giao diện",
+        "bấm nút"
+      ],
+      "member": "Audio/click_001.ogg",
+      "source_sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+      "purposes": [
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.09713
+    },
+    {
+      "id": "ui-confirmation-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Confirmation 001",
+      "file": "library/sfx/ui-confirmation-001.wav",
+      "sha256": "88ac58b39010ea986c5d506bfef4e482a721822431f0263884fec1dca2f36ea5",
+      "bytes": 27904,
+      "tags": [
+        "ui",
+        "confirmation",
+        "giao diện",
+        "xác nhận"
+      ],
+      "member": "Audio/confirmation_001.ogg",
+      "source_sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+      "purposes": [
+        "reveal",
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.28985
+    },
+    {
+      "id": "ui-error-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Error 001",
+      "file": "library/sfx/ui-error-001.wav",
+      "sha256": "7f38ac13ec108c59ef2bd1532f3384d30b331d7df3988730da6df0faca297639",
+      "bytes": 31118,
+      "tags": [
+        "ui",
+        "error",
+        "giao diện",
+        "báo lỗi"
+      ],
+      "member": "Audio/error_001.ogg",
+      "source_sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433",
+      "purposes": [
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.16167
+    },
+    {
+      "id": "ui-open-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Open 001",
+      "file": "library/sfx/ui-open-001.wav",
+      "sha256": "d5e84c6a6259778547cab189c2b3ea405e50a3e438b83bb444c9e6ae3fd0545c",
+      "bytes": 14266,
+      "tags": [
+        "ui",
+        "open",
+        "giao diện",
+        "mở"
+      ],
+      "member": "Audio/open_001.ogg",
+      "source_sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648",
+      "purposes": [
+        "reveal",
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.14779
+    },
+    {
+      "id": "ui-pluck-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Pluck 001",
+      "file": "library/sfx/ui-pluck-001.wav",
+      "sha256": "58186eb73cb5c6476d0ea7c127360d321c10aeb66f26b513e4768ecefb11ff8b",
+      "bytes": 19190,
+      "tags": [
+        "ui",
+        "pluck",
+        "giao diện"
+      ],
+      "member": "Audio/pluck_001.ogg",
+      "source_sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+      "purposes": [
+        "reveal",
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.09954
+    },
+    {
+      "id": "ui-scroll-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Scroll 001",
+      "file": "library/sfx/ui-scroll-001.wav",
+      "sha256": "fde1071c27e4ca26cdefe57030375f8941bb7ae53ee606c195348e7fa71e2bbe",
+      "bytes": 96082,
+      "tags": [
+        "ui",
+        "scroll",
+        "giao diện",
+        "cuộn màn hình"
+      ],
+      "member": "Audio/scroll_001.ogg",
+      "source_sha256": "320c6aafb2c7a503eae508dc443b72d7f7c0a317bfd16813157ed400cd04cf16",
+      "purposes": [
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 1.00004
+    },
+    {
+      "id": "ui-toggle-001",
+      "kind": "sfx",
+      "group": "interface",
+      "title": "UI Toggle 001",
+      "file": "library/sfx/ui-toggle-001.wav",
+      "sha256": "b922484b8b34fa1b1107406e54d03ca4a5c884f8b8acb369d595c380451aee2f",
+      "bytes": 13176,
+      "tags": [
+        "ui",
+        "toggle",
+        "giao diện",
+        "bật tắt"
+      ],
+      "member": "Audio/toggle_001.ogg",
+      "source_sha256": "ca1d2dde5f0b286abac4f070e23edab8f30927c8a533665cdf2ac6492a415e49",
+      "purposes": [
+        "detail"
+      ],
+      "use": "Nhấn thao tác giao diện.",
+      "duration": 0.13644
+    },
+    {
+      "id": "walnut-stop",
+      "kind": "sfx",
+      "group": "studio",
+      "title": "Walnut Stop",
+      "file": "studio/sfx/walnut-stop.wav",
+      "sha256": "704db9e596e597657883f4d7e423d638e9c7ebb70b4339642aadece029895903",
+      "bytes": 53804,
+      "tags": [
+        "assembly",
+        "tactile",
+        "finish",
+        "desk",
+        "wood",
+        "lắp ráp",
+        "bàn làm việc"
+      ],
+      "channels": [
+        "tri-lowtech",
+        "vochongconhau"
+      ],
+      "use": "Dấu trầm ngắn cho đoạn hoàn thiện.",
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "duration": 0.56
+    },
+    {
+      "id": "bench-ticks",
+      "kind": "texture",
+      "group": "studio",
+      "title": "Bench Ticks",
+      "file": "studio/textures/bench-ticks.png",
+      "sha256": "421ab1d866b819c724427d8bef24df38e0946b78dab6e26a401b9ab6609033e1",
+      "bytes": 5085,
+      "tags": [
+        "assembly",
+        "setup",
+        "measure",
+        "workbench",
+        "build",
+        "paper",
+        "review",
+        "lắp ráp",
+        "tiếng giấy",
+        "đánh giá"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Vạch chia nâu cho nhãn các bước lắp, chỉnh vị trí hoặc ước bề ngang.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "brushed-alloy",
+      "kind": "texture",
+      "group": "studio",
+      "title": "Brushed Alloy",
+      "file": "studio/textures/brushed-alloy.png",
+      "sha256": "6ebe51e85b10a5d399810ffd31a90fb97fb0d3018f6f20b891b70d107e85a4bb",
+      "bytes": 264174,
+      "tags": [
+        "comparison",
+        "compare",
+        "finish",
+        "material",
+        "metal",
+        "paper",
+        "review",
+        "kim loại",
+        "tiếng giấy",
+        "đánh giá"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Vân xước ngang màu than cho nhãn đối chiếu bề mặt, chất hoàn thiện.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "kraft-fibre",
+      "kind": "texture",
+      "group": "studio",
+      "title": "Kraft Fibre",
+      "file": "studio/textures/kraft-fibre.png",
+      "sha256": "eb333342c30e52d1d414d18a3671fce971dcb98b9f43ea4c61988869b4a28aac",
+      "bytes": 247281,
+      "tags": [
+        "unboxing",
+        "unbox",
+        "packaging",
+        "tactile",
+        "paperboard",
+        "paper",
+        "review",
+        "tiếng giấy",
+        "đánh giá"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Sớ giấy ấm cho nhãn lớp gói, vật liệu và cảm giác cầm.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    },
+    {
+      "id": "signal-grid",
+      "kind": "texture",
+      "group": "studio",
+      "title": "Signal Grid",
+      "file": "studio/textures/signal-grid.png",
+      "sha256": "5877dba401a500ea3567385b307225c68e403e08906c940fefdd627ae3e1cd0c",
+      "bytes": 6131,
+      "tags": [
+        "screen",
+        "interface",
+        "ui",
+        "tutorial",
+        "tech",
+        "paper",
+        "review",
+        "giao diện",
+        "hướng dẫn",
+        "công nghệ",
+        "tiếng giấy",
+        "đánh giá"
+      ],
+      "channels": [
+        "tri-lowtech"
+      ],
+      "purposes": [
+        "detail",
+        "reveal"
+      ],
+      "use": "Lưới mực xanh cho nhãn giao diện, kết nối hoặc quy trình số.",
+      "origin": "workspace-original",
+      "recipe": "textures.swift",
+      "caption_style": "paper",
+      "size": [
+        768,
+        252
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1039 @@
+{
+  "market": "VN",
+  "observed": "2026-12-13",
+  "period_days": 30,
+  "source": "TikTok Commercial Music Library · Discovery",
+  "usage": "Tra lại trên TikTok khi đăng. Không dùng tên trùng để cấp quyền cho tệp cục bộ.",
+  "entries": [
+    {
+      "title": "cool girls",
+      "artist": "Sonatara",
+      "seconds": 184,
+      "rank": 4,
+      "id": "7551713105605773329",
+      "charts": {
+        "ALL": 4,
+        "ELECTRONIC": 1
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "All Yours - Instrumental",
+      "artist": "Tyler Herwig",
+      "seconds": 149,
+      "rank": 11,
+      "id": "7429355886559430657",
+      "charts": {
+        "ALL": 11,
+        "POP": 1
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "Đến Khi Nào (Instrumental)",
+      "artist": "TomTom Remix",
+      "seconds": 117,
+      "rank": 17,
+      "id": "7690456302631274497",
+      "charts": {
+        "ALL": 17,
+        "ELECTRONIC": 2
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Montagem da Chupeta",
+      "artist": "Lthiago",
+      "seconds": 93,
+      "rank": 18,
+      "id": "7626731548800665617",
+      "charts": {
+        "ALL": 18,
+        "ELECTRONIC": 3
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "相思種籽",
+      "artist": "田希仁",
+      "seconds": 209,
+      "rank": 20,
+      "id": "7125577969653549058",
+      "charts": {
+        "ALL": 20,
+        "POP": 2
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "Urban Dreamer",
+      "artist": "Type Beats Trap",
+      "seconds": 199,
+      "rank": 22,
+      "id": "7476822775891871745",
+      "charts": {
+        "ALL": 22,
+        "HIP_HOP/RAP": 1
+      },
+      "genres": [
+        "ALTERNATIVE_HIP_HOP",
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "Action Sport",
+      "artist": "Lux-Inspira",
+      "seconds": 133,
+      "rank": 24,
+      "id": "7412222158385383425",
+      "charts": {
+        "ALL": 24,
+        "ROCK": 1
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Holiday",
+      "artist": "FASSounds",
+      "seconds": 173,
+      "rank": 26,
+      "id": "7007243868631255041",
+      "charts": {
+        "ALL": 26,
+        "ELECTRONIC": 4
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Countless",
+      "artist": "BCD Studio",
+      "seconds": 75,
+      "rank": 29,
+      "id": "7078646849627817985",
+      "charts": {
+        "ALL": 29,
+        "HIP_HOP/RAP": 2
+      },
+      "genres": [
+        "HIP_HOP/RAP",
+        "TRAP_RAP"
+      ]
+    },
+    {
+      "title": "พี่ชอบหนูที่สุดเลย (I Like You The Most) Feat.VARINZ - Speed Up Version",
+      "artist": "PONCHET",
+      "seconds": 119,
+      "rank": 30,
+      "id": "7296137567610030082",
+      "charts": {
+        "ALL": 30,
+        "POP": 3
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "Tokyo Midnight",
+      "artist": "ChilliZone",
+      "seconds": 173,
+      "rank": 32,
+      "id": "7667569904761636865",
+      "charts": {
+        "ALL": 32,
+        "HIP_HOP/RAP": 3
+      },
+      "genres": [
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "Tokyo Dreams",
+      "artist": "Holo Ice",
+      "seconds": 201,
+      "rank": 33,
+      "id": "7063741911312156674",
+      "charts": {
+        "ALL": 33,
+        "HIP_HOP/RAP": 4
+      },
+      "genres": [
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "Mild heartbreak heartbreak ending",
+      "artist": "SOUND BANK",
+      "seconds": 64,
+      "rank": 35,
+      "id": "6817359039647713281",
+      "charts": {
+        "ALL": 35,
+        "JAZZ": 1
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Back In The 60's",
+      "artist": "Alexandros Iacovides",
+      "seconds": 160,
+      "rank": 36,
+      "id": "7418655877924292625",
+      "charts": {
+        "ALL": 36,
+        "JAZZ": 2
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Breezeway",
+      "artist": "Atomica Music",
+      "seconds": 138,
+      "rank": 39,
+      "id": "7133389377849264129",
+      "charts": {
+        "ALL": 39,
+        "POP": 4
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "Diggin Deeper",
+      "artist": "Will Harrison",
+      "seconds": 183,
+      "rank": 40,
+      "id": "7441628928823560193",
+      "charts": {
+        "ALL": 40,
+        "COUNTRY": 1
+      },
+      "genres": [
+        "COUNTRY"
+      ]
+    },
+    {
+      "title": "Comfort in the Chaos (feat. Chris Eldridge)",
+      "artist": "Adrian and Meredith",
+      "seconds": 299,
+      "rank": 41,
+      "id": "7609087194309642256",
+      "charts": {
+        "ALL": 41,
+        "ROCK": 2
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Indonesian Party",
+      "artist": "Zeca Zilocchi",
+      "seconds": 138,
+      "rank": 42,
+      "id": "7637859289600804881",
+      "charts": {
+        "ALL": 42,
+        "POP": 5
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "WOW! (Amazing) (Indonesia Version)",
+      "artist": "Hi-5 Indonesia",
+      "seconds": 142,
+      "rank": 43,
+      "id": "7033714614382626818",
+      "charts": {
+        "ALL": 43,
+        "POP": 6
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "Late Spring",
+      "artist": "BCD Studio",
+      "seconds": 63,
+      "rank": 44,
+      "id": "7076440952772134914",
+      "charts": {
+        "ALL": 44,
+        "HIP_HOP/RAP": 5
+      },
+      "genres": [
+        "CHILL_BEATS",
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "ยิ้มอันตราย",
+      "artist": "PORZAX",
+      "seconds": 201,
+      "rank": 48,
+      "id": "7692089753307105281",
+      "charts": {
+        "ALL": 48,
+        "POP": 7
+      },
+      "genres": [
+        "CHINESE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "Super Sale(1618632)",
+      "artist": "Patricia",
+      "seconds": 145,
+      "rank": 49,
+      "id": "7483707110375557136",
+      "charts": {
+        "ALL": 49,
+        "ROCK": 3
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Ed Sheeran-style good pops",
+      "artist": "CodaWaterMusic",
+      "seconds": 124,
+      "rank": 50,
+      "id": "6817144360174356482",
+      "charts": {
+        "ALL": 50,
+        "ELECTRONIC": 6
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "All Day, All Week (Extended Instrumental)",
+      "artist": "Soul Heads",
+      "seconds": 302,
+      "rank": 51,
+      "id": "7658496214736979969",
+      "charts": {
+        "ALL": 51,
+        "ELECTRONIC": 7
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Feeling Good Vibes (60S)",
+      "artist": "Audiosphere",
+      "seconds": 64,
+      "rank": 52,
+      "id": "7071223883973543937",
+      "charts": {
+        "ALL": 52,
+        "ELECTRONIC": 8
+      },
+      "genres": [
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "忘不了的情意",
+      "artist": "黄凤凤",
+      "seconds": 183,
+      "rank": 60,
+      "id": "6909711606700050434",
+      "charts": {
+        "ALL": 60,
+        "POP": 8
+      },
+      "genres": [
+        "POP"
+      ]
+    },
+    {
+      "title": "vanilla flavor",
+      "artist": "nemu music",
+      "seconds": 195,
+      "rank": 61,
+      "id": "7405531740795570192",
+      "charts": {
+        "ALL": 61,
+        "HIP_HOP/RAP": 6
+      },
+      "genres": [
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "By the Coast",
+      "artist": "Axis7",
+      "seconds": 152,
+      "rank": 74,
+      "id": "7688934116485728308",
+      "charts": {
+        "ALL": 74,
+        "HIP_HOP/RAP": 7
+      },
+      "genres": [
+        "ALTERNATIVE_HIP_HOP",
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "music for advertising",
+      "artist": "nanaacom",
+      "seconds": 76,
+      "rank": 77,
+      "id": "7446300414330292240",
+      "charts": {
+        "ALL": 77,
+        "HIP_HOP/RAP": 8
+      },
+      "genres": [
+        "HIP_HOP/RAP"
+      ]
+    },
+    {
+      "title": "Groovy Gold",
+      "artist": "Matt Beilis",
+      "seconds": 92,
+      "rank": 79,
+      "id": "6777338702646478849",
+      "charts": {
+        "ALL": 79,
+        "POP": 14,
+        "ROCK": 4
+      },
+      "genres": [
+        "POP",
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Electric Youth",
+      "artist": "Chris_record",
+      "seconds": 146,
+      "rank": 95,
+      "id": "7421088238230685712",
+      "charts": {
+        "ALL": 95,
+        "ELECTRONIC": 22,
+        "EDM": 1
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Xu Hướng",
+      "artist": "Kaiyana",
+      "seconds": 151,
+      "id": "7626531597341214737",
+      "charts": {
+        "POP": 23,
+        "DANCE_POP": 1
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "Tonight We Glow",
+      "artist": "Miks Rite",
+      "seconds": 176,
+      "id": "7594560920581572624",
+      "charts": {
+        "POP": 76,
+        "DANCE_POP": 2
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "Reflections on 52nd",
+      "artist": "AGM3",
+      "seconds": 120,
+      "id": "6777600386468415489",
+      "charts": {
+        "POP": 81,
+        "COUNTRY": 5,
+        "BLUES": 1
+      },
+      "genres": [
+        "BLUES",
+        "COUNTRY",
+        "POP"
+      ]
+    },
+    {
+      "title": "Drown in Your Light",
+      "artist": "EmuW",
+      "seconds": 194,
+      "id": "7610717965193775120",
+      "charts": {
+        "POP": 94,
+        "DANCE_POP": 3
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "Um Desconto Relâmpago",
+      "artist": "Memefy Sounds",
+      "seconds": 147,
+      "id": "7436846818907981840",
+      "charts": {
+        "ELECTRONIC": 31,
+        "EDM": 2
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Edm",
+      "artist": "TonsTone",
+      "seconds": 139,
+      "id": "7047826155949049857",
+      "charts": {
+        "ELECTRONIC": 37,
+        "EDM": 3
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Ground Shock",
+      "artist": "Rustic Rascal",
+      "seconds": 138,
+      "id": "7645967180290803721",
+      "charts": {
+        "ELECTRONIC": 52,
+        "EDM": 4
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "More Than Yesterday",
+      "artist": "Dj Nil Alex",
+      "seconds": 162,
+      "id": "7446412873682716673",
+      "charts": {
+        "ELECTRONIC": 60,
+        "EDM": 5
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "party rock with lively guitar(1535300)",
+      "artist": "staindgla22",
+      "seconds": 146,
+      "id": "7358903436278466577",
+      "charts": {
+        "ROCK": 5
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Cool funky rock that gradually gets excited(1065336)",
+      "artist": "Cheng Lee",
+      "seconds": 144,
+      "id": "6997804802000291841",
+      "charts": {
+        "ROCK": 6
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Plenty of Time",
+      "artist": "The Albatross",
+      "seconds": 232,
+      "id": "6886904300082038785",
+      "charts": {
+        "ROCK": 7
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Young, Happy, and Free",
+      "artist": "OctaSounds",
+      "seconds": 139,
+      "id": "7109542175930583042",
+      "charts": {
+        "ROCK": 8
+      },
+      "genres": [
+        "ROCK"
+      ]
+    },
+    {
+      "title": "Lo-Fi analog beat",
+      "artist": "Gloveity",
+      "seconds": 183,
+      "id": "6817312022728804354",
+      "charts": {
+        "ROCK": 27,
+        "LO-FI": 1
+      },
+      "genres": [
+        "HIP_HOP/RAP",
+        "LO-FI",
+        "ROCK"
+      ]
+    },
+    {
+      "title": "God Rest Ye Merry Gentlemen",
+      "artist": "Saphena Trio",
+      "seconds": 133,
+      "id": "7547698778749814801",
+      "charts": {
+        "JAZZ": 3
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Afternoon Jazz",
+      "artist": "Ember",
+      "seconds": 204,
+      "id": "7711300626999150598",
+      "charts": {
+        "JAZZ": 4
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Jazz Blue",
+      "artist": "Wallvas",
+      "seconds": 180,
+      "id": "7482872761397905409",
+      "charts": {
+        "JAZZ": 5
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "In My Own Mind",
+      "artist": "Atomica Music",
+      "seconds": 198,
+      "id": "7247798283946379266",
+      "charts": {
+        "JAZZ": 6
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Light jazz-funk, saxophone(894283)",
+      "artist": "2strings",
+      "seconds": 218,
+      "id": "6895803075844376578",
+      "charts": {
+        "JAZZ": 7
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "Happy Light Jazz - Cafe3(1133560)",
+      "artist": "Kobat",
+      "seconds": 127,
+      "id": "7031666552264984577",
+      "charts": {
+        "JAZZ": 8
+      },
+      "genres": [
+        "JAZZ"
+      ]
+    },
+    {
+      "title": "THE DEATH",
+      "artist": "Sworra",
+      "seconds": 120,
+      "id": "7280976751979038722",
+      "charts": {
+        "EDM": 6
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "Let's go",
+      "artist": "BCD Studio Cg",
+      "seconds": 20,
+      "id": "6750916546576517121",
+      "charts": {
+        "EDM": 7
+      },
+      "genres": [
+        "EDM",
+        "ELECTRONIC"
+      ]
+    },
+    {
+      "title": "G.A.B",
+      "artist": "BCD Studio",
+      "seconds": 24,
+      "id": "6751363988782581762",
+      "charts": {
+        "EDM": 8
+      },
+      "genres": [
+        "DJ",
+        "EDM",
+        "ELECTRONIC",
+        "OTHERS"
+      ]
+    },
+    {
+      "title": "Lucky Lucky",
+      "artist": "Neo",
+      "seconds": 149,
+      "id": "7534750826533799952",
+      "charts": {
+        "DANCE_POP": 4
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "今日は成人式",
+      "artist": "kimimi",
+      "seconds": 115,
+      "id": "7581423200312428545",
+      "charts": {
+        "DANCE_POP": 5
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "yeah me too",
+      "artist": "Yeah Don",
+      "seconds": 184,
+      "id": "7638601266802116609",
+      "charts": {
+        "DANCE_POP": 6
+      },
+      "genres": [
+        "DANCE POP",
+        "DANCE_POP"
+      ]
+    },
+    {
+      "title": "No Doubt, Pt.2",
+      "artist": "EmuW",
+      "seconds": 211,
+      "id": "7617705739851450385",
+      "charts": {
+        "DANCE_POP": 7
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "Kiss Cam",
+      "artist": "Neo",
+      "seconds": 117,
+      "id": "7669728392523253761",
+      "charts": {
+        "DANCE_POP": 8
+      },
+      "genres": [
+        "DANCE_POP",
+        "POP"
+      ]
+    },
+    {
+      "title": "The Rest of the Breeze",
+      "artist": "Amanda Rosa",
+      "seconds": 92,
+      "id": "7148169448028686337",
+      "charts": {
+        "COUNTRY": 2
+      },
+      "genres": [
+        "COUNTRY"
+      ]
+    },
+    {
+      "title": "Cheerful country style pop",
+      "artist": "SOUND BANK",
+      "seconds": 55,
+      "id": "6817313439472420865",
+      "charts": {
+        "COUNTRY": 3
+      },
+      "genres": [
+        "COUNTRY"
+      ]
+    },
+    {
+      "title": "Finger acoustic guitar, you laughing that you're still sleepy(1233052)",
+      "artist": "kajisan",
+      "seconds": 192,
+      "id": "7089522171114719234",
+      "charts": {
+        "COUNTRY": 4
+      },
+      "genres": [
+        "COUNTRY"
+      ]
+    },
+    {
+      "title": "Myself and I",
+      "artist": "Niklas Gabrielsson with Martin Landström & His Orchestra",
+      "seconds": 152,
+      "id": "7321415992541284354",
+      "charts": {
+        "COUNTRY": 7
+      },
+      "genres": [
+        "COUNTRY"
+      ]
+    },
+    {
+      "title": "Try Something New",
+      "artist": "Alex Arias & Alexander Julius Wright",
+      "seconds": 83,
+      "id": "6776144688383543297",
+      "charts": {
+        "COUNTRY": 8
+      },
+      "genres": [
+        "COUNTRY",
+        "POP"
+      ]
+    },
+    {
+      "title": "Lonesome Hearts",
+      "artist": "Viralnoise",
+      "seconds": 131,
+      "id": "7475198877692954640",
+      "charts": {
+        "BLUES": 2
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Oldies rock and roll in 50s(911699)",
+      "artist": "Canal Records JP",
+      "seconds": 145,
+      "id": "6906912794986153986",
+      "charts": {
+        "BLUES": 3
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Gator Tears",
+      "artist": "Atomica Music",
+      "seconds": 158,
+      "id": "7247323550473635842",
+      "charts": {
+        "BLUES": 4
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Old Blues in the Bar",
+      "artist": "Novifi",
+      "seconds": 128,
+      "id": "7432088029877323793",
+      "charts": {
+        "BLUES": 5
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Fallin Into the Abyss",
+      "artist": "Roberto Maldini",
+      "seconds": 191,
+      "id": "7141211880411891714",
+      "charts": {
+        "BLUES": 6
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Waiting",
+      "artist": "William Naughton",
+      "seconds": 151,
+      "id": "6714930159872378882",
+      "charts": {
+        "BLUES": 7
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Rusty Guitar Melody",
+      "artist": "TENPABOY",
+      "seconds": 171,
+      "id": "7395810356415481872",
+      "charts": {
+        "BLUES": 8
+      },
+      "genres": [
+        "BLUES"
+      ]
+    },
+    {
+      "title": "Lazy Days",
+      "artist": "ByteTracks",
+      "seconds": 60,
+      "id": "6828836270194558978",
+      "charts": {
+        "REGGAE": 1
+      },
+      "genres": [
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "Meandering Wonder",
+      "artist": "ByteTracks",
+      "seconds": 60,
+      "id": "6828768612002564098",
+      "charts": {
+        "REGGAE": 2
+      },
+      "genres": [
+        "ELECTRONIC",
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "金色沙滩",
+      "artist": "DJ BAi",
+      "seconds": 40,
+      "id": "6768685335514712065",
+      "charts": {
+        "REGGAE": 3
+      },
+      "genres": [
+        "ELECTRONIC",
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "I Like To Eat",
+      "artist": "Chappy Bara",
+      "seconds": 74,
+      "id": "7534621199873116161",
+      "charts": {
+        "REGGAE": 4
+      },
+      "genres": [
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "Xem Vui Chốt Chuẩn",
+      "artist": "TikTok Shop Vietnam",
+      "seconds": 71,
+      "id": "7161346991896430594",
+      "charts": {
+        "REGGAE": 5
+      },
+      "genres": [
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "Bassline in the Sun",
+      "artist": "Biker Beans",
+      "seconds": 207,
+      "id": "7657967325279832073",
+      "charts": {
+        "REGGAE": 6
+      },
+      "genres": [
+        "REGGAE"
+      ]
+    },
+    {
+      "title": "Strolling, resting, leisurely and idyllic everyday reggae(1401945)",
+      "artist": "JAHMONY",
+      "seconds": 32,
+      "id": "7211209179392919554",
+      "charts": {
+        "REGGAE": 8
+      },
+      "genres": [
+        "REGGAE"
+      ]
+    }
+  ],
+  "charts": "ALL và 11 thể loại. Xếp hạng riêng từng bảng, đối chiếu theo ID."
+}

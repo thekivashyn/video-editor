@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Bàn duyệt</title>
+<style>
+:root{color-scheme:dark;--bg:#101113;--panel:#191b1e;--line:#303337;--ink:#f3f3ee;--soft:#abaeb5;--mint:#adf2bc;--amber:#f9c978;--mono:ui-monospace,SFMono-Regular,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,textarea{font:inherit;color:inherit;background:#26292d;border:1px solid transparent;border-radius:8px;padding:9px 14px}
+button,select{cursor:pointer;font-size:14px;font-weight:550}
+button:hover,button[aria-pressed=true]{color:var(--mint);background:#303b35}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.primary,.primary:hover{background:var(--mint);color:#102418}
+.primary:hover{filter:brightness(1.08)}
+[hidden]{display:none!important}
+header,.row,nav{display:flex;align-items:center;gap:12px}
+header{margin:0 auto;padding:18px 3vw;border-bottom:1px solid var(--line)}
+strong{font-weight:620}
+.brand{letter-spacing:-.5px;font-size:18px;display:flex;align-items:center;gap:10px}
+.brand svg{color:var(--mint)}
+#info{color:var(--soft);font:12px var(--mono);margin-left:10px}
+.spacer{flex:1}
+main{margin:0 auto;max-width:1390px;padding:24px 3vw 16px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(22px,3vw,52px)}
+.player{min-width:0}
+.stage{border-radius:14px;overflow:hidden;background:#050606;position:relative;height:clamp(360px,calc(100dvh - 260px),780px);display:grid;place-items:center;border:1px solid #252829}
+video{width:100%;height:100%;position:absolute;object-fit:contain;inset:0}
+#missing{max-width:75%;position:relative;background:#321f17;color:#ffc8a1;padding:12px;border-radius:8px;word-break:break-word}
+#strip{display:flex;gap:3px;margin:14px 0}
+#strip button{min-width:0;background:#383c40;border:none;border-radius:4px;height:20px;padding:0;position:relative;overflow:hidden}
+#strip button:hover{background:#6a766f}
+#strip i{position:absolute;inset:0;background:var(--mint);transform-origin:left}
+.layer{position:relative;height:20px;margin:0 0 8px;background:#202327;border-radius:4px}
+.layer button{position:absolute;inset-block:0;min-width:1px;font:11px var(--mono);padding:0;border:none;
+  border-radius:4px;background:#443728;color:#ffdc99;overflow:hidden;white-space:nowrap}
+.layer .air{background:#25374a;color:#acd4ff}
+.layer button[aria-current=true]{box-shadow:inset 0 0 0 1px currentColor}
+.layer button:hover{filter:brightness(1.4)}
+#pulse button{background:#273830;color:var(--mint);border-right:1px solid #121b15;border-radius:0}
+#pulse button[aria-current=true]{background:var(--mint);color:var(--bg)}
+.layers .stage{height:clamp(300px,calc(100dvh - 318px),730px)}
+@media(max-width:740px){.layers .stage{height:42dvh}}
+.toolbar{gap:8px;flex-wrap:wrap}
+.toolbar button{padding:8px 12px;min-height:39px}
+#clock,time,.source,.stamp{font:12px/1.5 var(--mono);font-variant-numeric:tabular-nums}
+#clock{font-size:14px;color:var(--mint)}
+.source{color:var(--soft);margin-top:12px;overflow-wrap:anywhere}
+aside{display:flex;flex-flow:column;min-height:0;height:clamp(495px,calc(100dvh - 124px),930px)}
+h1{font-size:clamp(23px,2.1vw,33px);font-weight:600;line-height:1.2;letter-spacing:-.8px;margin:7px 0 12px;overflow-wrap:anywhere}
+.overline{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:1.5px;color:var(--mint)}
+nav{gap:18px;border-bottom:1px solid var(--line)}
+nav button{border-radius:0;padding:11px 0;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft)}
+nav button:hover,nav button[aria-pressed=true]{color:var(--ink);background:none;border-color:var(--mint)}
+nav span{margin-left:5px;font:12px var(--mono);color:var(--soft)}
+#list{overflow-y:auto;overscroll-behavior:contain;flex:1;margin:8px -6px 10px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.item{display:flex;gap:15px;text-align:left;padding:12px 10px;align-items:center;width:100%;background:none;font-weight:400}
+.item+.item{margin-top:3px}
+.item:hover{background:var(--panel);color:var(--ink)}
+.item[aria-current=true]{background:#202c26;border-color:#3d5946}
+.item img{object-fit:contain;width:54px;height:78px;border-radius:5px;flex-shrink:0}
+.wide .item img{width:clamp(74px,8vw,116px);height:auto;max-height:86px}
+.item .body{flex:1;min-width:0;overflow-wrap:anywhere}
+.item strong{font-size:15px;display:block;line-height:1.35;margin:5px 0}
+.item small{color:var(--soft);font-size:13px;display:block}
+.item em{font-style:normal;color:var(--amber);font-size:12px}
+time{color:var(--mint);margin-right:8px}
+.note-row{display:flex;align-items:center;gap:8px}
+.note-row .item{flex:1;min-width:0}
+.empty,p{font-size:14px;color:var(--soft)}
+.empty{padding:20px 10px}
+footer{border-top:1px solid var(--line);padding:14px 0 0}
+#sourceLine{color:var(--soft);margin-bottom:10px;font-size:14px;overflow-wrap:anywhere}
+footer button{width:100%;padding:11px;font-size:15px}
+dialog{width:min(92vw,480px);padding:24px;background:var(--panel);color:var(--ink);border:1px solid #383c40;border-radius:16px}
+dialog::backdrop{background:#000b}
+h2{margin:0 0 8px;font-size:22px}
+textarea{display:block;width:100%;resize:vertical;border:1px solid #393d41;margin:16px 0}
+select{width:100%;margin-bottom:14px}
+#message{font-size:13px;color:var(--mint)}
+@media(max-width:920px){#info{display:none}main{grid-template-columns:1fr 1.1fr}.toolbar{gap:6px}.toolbar button{font-size:13px;padding:7px 9px}.item{gap:10px}nav{gap:12px}}
+@media(max-width:740px){header{padding:12px 4vw}.brand{font-size:16px}.primary{padding:8px 11px}main{display:block;padding:12px 4vw}aside{height:auto;margin-top:24px}.stage{height:48dvh;min-height:235px}#list{max-height:56dvh;flex:auto}#strip{margin:9px 0}#strip button{height:14px}#message{display:none}footer{order:-1;border:0;padding:0 0 16px;display:flex;flex-flow:column-reverse;gap:8px}#sourceLine{margin:0}.toolbar{gap:4px}.toolbar button{font-size:12px;padding:7px}.toolbar #clock{font-size:11px}#clock{font-size:12px}.item img{width:46px;height:68px}nav{justify-content:space-between}}
+</style>
+<header>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" fill="currentColor" aria-hidden="true"><path d="M2 5a3 3 0 0 1 3-3h10L6 24H5a3 3 0 0 1-3-3ZM20 2h1a3 3 0 0 1 3 3v16a3 3 0 0 1-3 3H11Z"/></svg>Bàn duyệt</div>
+  <span id="info"></span><span class="spacer"></span><span id="message" role="status"></span>
+  <button id="download" class="primary" disabled>Tải góp ý ↓</button>
+</header>
+<main>
+<section class="player" aria-label="Bản dựng">
+  <div class="stage"><video id="video" controls playsinline preload="auto"></video><div id="missing" hidden></div></div>
+  <div id="strip" aria-label="Điểm cắt"></div>
+  <div id="pulse" class="layer" aria-label="Nhịp cắt" hidden></div>
+  <div id="recordings" class="layer" aria-label="Lời và tiếng tại chỗ" hidden></div>
+  <div class="row toolbar">
+    <button id="prev" title="Lùi một khung (←)" aria-label="Lùi một khung">−1f</button>
+    <button id="next" title="Tiến một khung (→)" aria-label="Tiến một khung">+1f</button>
+    <span id="clock"></span><span class="spacer"></span>
+    <button id="loop" aria-pressed="false">Lặp cảnh</button>
+    <button id="mute" aria-pressed="false">Tắt tiếng</button>
+  </div>
+  <div id="raw" class="source"></div>
+</section>
+<aside>
+  <div class="overline" id="meta"></div><h1 id="title"></h1>
+  <nav aria-label="Nội dung duyệt">
+    <button id="scenes">Cảnh <span></span></button>
+    <button id="checks">Cần xem <span></span></button>
+    <button id="notes">Góp ý <span></span></button>
+  </nav>
+  <div id="list"></div>
+  <footer>
+    <div id="sourceLine"></div>
+    <button id="add">＋ Góp ý tại <span class="stamp"></span></button>
+  </footer>
+</aside>
+</main>
+<dialog id="editor">
+  <form id="form">
+    <h2>Góp ý tại <span class="stamp"></span></h2>
+    <p id="location"></p>
+    <textarea required rows="4" maxlength="2000" id="comment" aria-label="Góp ý" placeholder="Đoạn này cần chỉnh gì?" autofocus></textarea>
+    <select id="action" aria-label="Đề xuất xử lý"></select>
+    <p>Ghi vào danh sách rồi tải tệp JSON để chuyển cho người dựng.</p>
+    <div class="row"><button type="button" id="cancel">Hủy</button><span class="spacer"></span><button class="primary">Thêm góp ý</button></div>
+  </form>
+</dialog>
+<script type="application/json" id="data">__REVIEW_JSON__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("data").textContent);
+const {shots, fps, duration, cues} = data;
+const video = $("video");
+const stages = {hook:"Mở đầu",context:"Bối cảnh",detail:"Chi tiết",proof:"Chứng minh",close:"Kết",ambience:"Hiện trường",dialogue:"Lời thoại",screen:"Màn hình",demo:"Thao tác",broll:"Cảnh bổ trợ"};
+const pad = value => String(value).padStart(2,"0");
+function stamp(at) {
+  const total = Math.round(at*100);
+  return pad(Math.floor(total/6000))+":"+pad(Math.floor(total/100)%60)+"."+pad(total%100);
+}
+const point = () => Math.min(duration - 1/fps, Math.floor(video.currentTime*fps+1e-6)/fps);
+const scene = at => shots.findIndex(s => at < s.end-1e-7);
+const caption = s => cues.filter(c => c.start<s.end && c.end>s.start)
+  .map(c => [c.label,c.text,c.subline].filter(Boolean).join(" · ")).join(" / ");
+const flags = [...data.findings,...data.check];
+const feedback = [];
+let mode="scenes", index=-1, loop=-1, editingAt=0, dirty=false;
+function el(tag, text, className) {
+  const node=document.createElement(tag);
+  if (text != null) node.textContent=text;
+  if (className) node.className=className;
+  return node;
+}
+document.title=$("title").textContent=data.title;
+$("info").textContent=[data.channel,data.shoot,data.version].filter(Boolean).join("  /  ");
+$("meta").textContent=[data.profile||data.channel,data.aspect,duration.toFixed(2)+" giây",fps+" fps"].join("   ·   ");
+const [frameWidth,frameHeight]=data.aspect.split(":").map(Number);
+document.body.classList.toggle("wide",frameWidth>=frameHeight);
+$("scenes").lastElementChild.textContent=shots.length;
+$("checks").lastElementChild.textContent=flags.length;
+const bars=[];
+function markTrack(id,at,end,name,tip,style){
+  const track=$(id), button=el("button",name,style);
+  track.hidden=false;
+  document.body.classList.add("layers");
+  button.title=tip+" · "+stamp(at);
+  button.setAttribute("aria-label",button.title);
+  button.style.left=100*at/duration+"%";
+  button.style.width=100*(end-at)/duration+"%";
+  button.onclick=()=>jump(at);
+  track.append(button);
+  bars.push({button,at,end});
+}
+if(data.rhythm){
+  const r=data.rhythm, count=r.counts.reduce((a,b)=>a+b,0);
+  $("meta").textContent+="   ·   "+r.bpm+" BPM";
+  const beat=i=>r.at+Math.round(i*60*fps/r.bpm)/fps;
+  const stride=Math.max(1,Math.ceil(count/72));
+  for(let i=0;i<count;i+=stride){
+    markTrack("pulse",beat(i),beat(Math.min(i+stride,count)),(i%4===0&&count<40)?String(i+1):"",
+              (r.title||"Nhịp tham chiếu")+" · Phách "+(i+1));
+  }
+}
+for(const a of data.recordings){
+  const speech=a.role==="speech", label=speech?"Thoại":"Hiện trường";
+  markTrack("recordings",a.at,a.at+a.out-a.in,(a.out-a.in)/duration>.125?label:"",
+            label+" · "+a.source+" · "+a.in.toFixed(2)+"s",speech?"speech":"air");
+}
+const progress=shots.map((s,i)=>{
+  const button=el("button"), fill=el("i");
+  button.title="Cảnh "+(i+1)+" · "+stamp(s.start);
+  button.setAttribute("aria-label",button.title);
+  button.style.flexGrow=s.end-s.start;
+  button.append(fill);
+  button.onclick=()=>jump(s.start);
+  $("strip").append(button);
+  return fill;
+});
+function jump(at) {
+  video.pause();
+  at=Math.max(0,Math.min(duration-1/fps,at));
+  if(loop>=0) loop=scene(at);
+  video.currentTime=at+0.000001;
+  sync();
+}
+function draw() {
+  const list=$("list");
+  list.replaceChildren();
+  for(const tab of ["scenes","checks","notes"]) $(tab).setAttribute("aria-pressed",tab===mode);
+  $("notes").lastElementChild.textContent=feedback.length;
+  $("download").disabled=!feedback.length;
+  const rows=mode==="scenes"?shots:mode==="checks"?flags:feedback;
+  if(!rows.length) list.append(el("div",mode==="notes"?"Dừng ở khung cần sửa rồi chọn “Góp ý tại”.":"Chưa có cảnh báo tự động. Xem trọn tập với âm thanh để duyệt.","empty"));
+  rows.forEach((row,n)=>{
+    const isShot=mode==="scenes";
+    const at=isShot?row.start:row.inspected_at??row.at??(row.frame!=null?row.frame/fps:Math.round(row.start*fps)/fps);
+    const i=isShot?n:scene(at);
+    const shot=shots[i]||shots[0], button=el("button",null,"item"), body=el("div",null,"body");
+    button.dataset.scene=i;
+    button.onclick=()=>jump(at);
+    const img=el("img");
+    img.src="data:image/jpeg;base64,"+shot.image;
+    img.alt="";
+    body.append(el("time",stamp(at)),el("span",isShot?pad(n+1)+" · "+(stages[row.stage]||row.id):mode==="checks"?"Cảnh "+pad(i+1):row.code?"Đổi nền chữ":"Góp ý"));
+    body.append(el("strong",isShot?(caption(row)||row.purpose||row.observation||row.file):(row.action||row.observation)));
+    const detail=shot.file+" · "+shot.sourceIn.toFixed(2)+"–"+shot.sourceOut.toFixed(2)+"s · "+({blur:"Nền mờ",contain:"Trọn hình",crop:"Cắt khung"})[shot.fit];
+    body.append(el("small",isShot?detail:row.text||detail));
+    if(isShot && flags.some(f=>f.shot===row.id)) body.append(el("em","Cần xem"));
+    if(isShot && row.role==="proof") body.append(el("em"," Nghe tiếng gốc"));
+    if(isShot){
+      const choices=[row.music&&"♫ "+row.music,...(row.sfx||[]),row.graphic].filter(Boolean);
+      if(choices.length)body.append(el("small",choices.join(" · ")));
+      if(row.trim){
+        const info=(row.trim.beats?row.trim.beats+" phách · ":"")+row.trim.windows+" đoạn đã so";
+        body.append(el("small",info));
+      }
+      if(row.assetNote)body.title=row.assetNote;
+    }
+    button.append(img,body);
+    if(mode!=="notes"){list.append(button);return}
+    const group=el("div",null,"note-row"), remove=el("button","×");
+    remove.setAttribute("aria-label","Xóa góp ý "+(n+1));
+    remove.onclick=()=>{feedback.splice(n,1);dirty=feedback.length>0;$("message").textContent="";draw()};
+    group.append(button,remove);
+    list.append(group);
+  });
+  index=-1;
+  sync();
+}
+function sync() {
+  const t=Math.max(0,point()), i=scene(t), s=shots[i];
+  if (!s) return;
+  $("clock").textContent=stamp(t)+" / "+stamp(duration);
+  $("add").firstElementChild.textContent=stamp(t);
+  $("raw").textContent="Cảnh "+pad(i+1)+"   /   "+s.file+"  ·  "+(s.sourceIn+t-s.start).toFixed(3)+"s";
+  for(const bar of bars){
+    const active=t+1e-7>=bar.at && t+1e-7<bar.end;
+    if(active!==bar.active){bar.button.setAttribute("aria-current",active);bar.active=active}
+  }
+  if(i!==index){
+    index=i;
+    for(const b of document.querySelectorAll(".item")){
+      const active=Number(b.dataset.scene)===i;
+      b.setAttribute("aria-current",active);
+      if(active && mode==="scenes"){
+        const list=$("list");
+        const top=b.getBoundingClientRect().top-list.getBoundingClientRect().top;
+        if(top<0 || top+b.offsetHeight>list.clientHeight) list.scrollTop+=top-10;
+      }
+    }
+    $("sourceLine").textContent=[s.observation||s.purpose,...s.claims].filter(Boolean).join(" · ");
+    progress.forEach((p,j)=>p.style.transform="scaleX("+(j<i?1:0)+")");
+  }
+  progress[i].style.transform="scaleX("+((video.currentTime-s.start)/(s.end-s.start))+")";
+}
+function tick(){
+  if(video.paused) return;
+  if(loop>=0 && video.currentTime>=shots[loop].end-0.001) video.currentTime=shots[loop].start;
+  sync();
+  animation=requestAnimationFrame(tick);
+}
+let animation;
+video.onplay=()=>{cancelAnimationFrame(animation);tick()};
+video.onpause=()=>cancelAnimationFrame(animation);
+video.ontimeupdate=video.onseeked=sync;
+video.onended=()=>{if(loop>=0){video.currentTime=shots[loop].start;video.play()}};
+video.onerror=()=>{
+  $("missing").hidden=false;
+  $("missing").textContent="Không mở được "+data.filename+". Giữ trang HTML và video ở đúng vị trí trong dự án.";
+  for (const key of ["add","loop","prev","next","mute"]) $(key).disabled=true;
+};
+video.onvolumechange=()=>{
+  $("mute").textContent=video.muted?"Bật tiếng":"Tắt tiếng";
+  $("mute").setAttribute("aria-pressed",video.muted);
+};
+video.src=data.video;
+$("mute").onclick=()=>video.muted=!video.muted;
+$("loop").onclick=()=>{
+  loop=loop<0?index:-1;
+  $("loop").setAttribute("aria-pressed",loop>=0);
+  if(loop>=0){video.currentTime=shots[loop].start;video.play()}
+};
+$("prev").onclick=()=>jump(point()-1/fps);
+$("next").onclick=()=>jump(point()+1/fps);
+document.addEventListener("keydown",event=>{
+  if($("editor").open || event.metaKey || event.ctrlKey || event.altKey || event.target===video) return;
+  if(["ArrowLeft","ArrowRight"].includes(event.key)){
+    event.preventDefault();jump(point()+(event.key==="ArrowLeft"?-1:1)/fps);
+  }
+});
+for(const key of ["scenes","checks","notes"]) $(key).onclick=()=>{mode=key;draw()};
+$("add").onclick=()=>{
+  video.pause();editingAt=point();
+  $("editor").querySelector(".stamp").textContent=stamp(editingAt);
+  $("location").textContent=$("raw").textContent;
+  const action=$("action");
+  action.replaceChildren(new Option("Ghi chú cho người dựng",""));
+  cues.forEach((c,i)=>{
+    if(!c.can_restyle || editingAt<c.start || editingAt>=c.end || feedback.some(f=>f.code && f.start===c.start && f.text===c.text)) return;
+    for(const y of [.25,.5,.7]) action.add(new Option("Nền giấy ở "+Math.round(y*100)+"% · "+c.text,i+"/"+y));
+  });
+  $("comment").value="";
+  $("editor").showModal();
+};
+$("cancel").onclick=()=>$("editor").close();
+$("form").onsubmit=event=>{
+  event.preventDefault();
+  const observation=$("comment").value.trim();
+  if(!observation){$("comment").focus();return}
+  const row={at:editingAt,observation};
+  if($("action").value){
+    const [id,y]=$("action").value.split("/"), {text,start,end}=cues[id];
+    Object.assign(row,{text,start,end,code:"caption_background",style:"paper",y:Number(y)});
+  }
+  feedback.push(row);
+  dirty=true;
+  $("message").textContent="";
+  $("editor").close();mode="notes";draw();
+};
+$("download").onclick=()=>{
+  const notes={timeline_sha256:data.timeline_sha256,export_sha256:data.export_sha256,
+    comments:feedback.filter(f=>!f.code),findings:feedback.filter(f=>f.code)};
+  const a=el("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(notes,null,2)],{type:"application/json"}));
+  a.download=data.version.replace(/^timeline-/,"visual-review-")+".json";
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  dirty=false;
+  $("message").textContent="Đã tạo tệp góp ý";
+};
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue=true}});
+draw();
+</script>
+</html>
