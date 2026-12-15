@@ -5,6 +5,8 @@ description: Dựng video chia sẻ high-tech cho kênh u40saphuu. Dùng để b
 
 # Dựng video high-tech cho u40saphuu
 
+Dùng [hậu kỳ màn hình](../../engine/HAU-KY.md) với `fit: "contain"`. Đặt `screen_focus` theo vùng nút đã xem trên nguồn, che dữ liệu bằng `screen_blur` trước khi phóng. Kiểm tra ô cận lẫn giao diện gốc. Khi không đủ chỗ, giữ toàn màn hình và dời chữ hoặc chia lại bước thao tác.
+
 Trong `direct`, có thể dùng [chọn đoạn ít rung](../../engine/WORKFLOW.md#cắt-theo-phách-và-nối-tiếng-camera) cho cảnh nối đã xem như góc máy hoặc cận thiết bị. Giữ nguyên thao tác trên màn hình, vùng che và thời gian đọc kết quả. Duyệt từng bước trên điện thoại, nhất là lúc phụ đề từ `field_audio` đi qua điểm đổi hình.
 
 Đọc [hồ sơ kênh](../../tiktok/u40saphuu/CHANNEL.md). Xác định khái niệm hoặc thao tác anh muốn người xem hiểu sau video. Chọn cách dựng theo mục tiêu của tập.

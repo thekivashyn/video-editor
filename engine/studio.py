@@ -22,7 +22,7 @@ def card_window(spec, action):
     return select_window(action, spec["frame_edit"], fps=30, cues=[spec.get("caption", {})])[0]
 
 
-def candidates(spec, actions, reserved=()):
+def candidates(spec, actions, reserved=(), *, test=None, story_edit=False):
     queries = spec.get("queries")
     if not isinstance(queries, list) or not queries or any(not isinstance(q, str) or not words(q) for q in queries):
         raise ValueError("Mỗi cảnh ở story card cần queries có từ khóa cụ thể.")
@@ -45,13 +45,20 @@ def candidates(spec, actions, reserved=()):
                 continue
             if action["out"] - action["in"] < spec.get("min_hold", 1.5) - 1e-8:
                 continue
+        if test and test.sound(action) and (not action["metrics"]["has_audio"]
+                                            or spec.get("mute_source") or spec.get("audio") == "speech"):
+            continue
         cue = spec.get("caption", {})
         if cue.get("required") and "evidence_time" in cue:
             anchor = cue["evidence_time"]
             if anchor["source"] != action["source"] or not action["in"] <= anchor["at"] < action["out"]:
                 continue
         # Prefer verified evidence reserved by fewer other episodes, then phrase match and hold.
-        reuse = sum(intersects(action, other) for other in reserved)
+        if story_edit:
+            from director import clip_overlap
+            reuse = round(clip_overlap(action, reserved) / (action["out"] - action["in"]), 5)
+        else:
+            reuse = sum(intersects(action, other) for other in reserved)
         matches.append((reuse, -score[0], -score[1], -min(7, action["out"] - action["in"]), action["id"], action))
     return [entry[-1] for entry in sorted(matches)]
 
@@ -82,9 +89,14 @@ def card_timing(deck, card):
     return minimum, target
 
 
-def plan_card(card, actions, reserved, minimum=30, target=None):
-    hook_options = [candidates(h, actions, reserved) for h in card["hooks"]]
-    body_options = [candidates(beat, actions, reserved) for beat in card["beats"]]
+def plan_card(card, actions, reserved, minimum=30, target=None, *, story_edit=False, stills=()):
+    from product_test import ProductTest
+    test = ProductTest(card["product_test"]) if "product_test" in card else None
+    hook_options = [candidates(h, actions, reserved, test=test, story_edit=story_edit) for h in card["hooks"]]
+    if story_edit and stills:
+        for options in hook_options:
+            options.sort(key=lambda take: take["source"] in stills)
+    body_options = [candidates(beat, actions, reserved, test=test, story_edit=story_edit) for beat in card["beats"]]
     missing = [spec.get("pickup", spec["queries"][0]) for spec, opts in
                zip(card["hooks"] + card["beats"], hook_options + body_options) if not opts and not spec.get("optional")]
     result = {"id": card["id"], "question": card["question"], "missing": missing, "ready": False}
@@ -104,11 +116,16 @@ def plan_card(card, actions, reserved, minimum=30, target=None):
     remaining = sum(lengths)
 
     def priority(state):
-        cost, hooks, _, total = state
+        cost, hooks, body, total = state
         ends = [total + frames(hook) for hook in hooks]
         shortage = max(0, required - min(ends) - remaining)
         distance = sum(max(0, n - goal, goal - n - remaining) for n in ends) if goal else 0
-        return shortage, distance, cost
+        coverage = ()
+        if test:
+            # Neither hook may consume the only take supporting a promise in the shared body.
+            tail = [a for _, a in body]
+            coverage = max(test.rank([hook, *tail]) for hook in hooks)
+        return shortage, *coverage, distance, cost
 
     pairs = ((ia + ib, [a, b], [], 0) for ia, a in enumerate(hook_options[0])
              for ib, b in enumerate(hook_options[1]) if not intersects(a, b))
@@ -131,10 +148,31 @@ def plan_card(card, actions, reserved, minimum=30, target=None):
             result["missing"] = [f"Cảnh {index + 1} trùng raw đã chọn. Rà thêm góc cho {spec.get('pickup', spec['queries'][0])}."]
             return result
     _, hooks, body, body_frames = states[0]
+    if test:
+        result["product_test"] = {key: test.assess([hook, *(a for _, a in body)])
+                                  for key, hook in zip("ab", hooks)}
+        result["missing"] = [f"Mở {key.upper()} · {msg}" for key, report in result["product_test"].items()
+                             for msg in report["issues"]]
+        if result["missing"]:
+            return result
     durations = [body_frames + frames(h) for h in hooks]
     if minimum != 30 or target is not None:
         result.update(minimum_frames=required, target_frames=goal, hook_totals=dict(zip("ab", durations)))
     if min(durations) >= required:
+        if story_edit:
+            from director import clip_overlap
+            result["opening_reuse_seconds"] = {}
+            if stills:
+                result["opening_still"] = {k: h["source"] in stills for k, h in zip("ab", hooks)}
+            for key, hook in zip("ab", hooks):
+                elapsed, reused = 0, 0
+                for take in [hook, *(act for _, act in body)]:
+                    if elapsed >= 90:
+                        break
+                    end = min(take["out"], take["in"] + (90-elapsed)/30)
+                    reused += clip_overlap({**take, "out": end}, reserved)
+                    elapsed += frames(take)
+                result["opening_reuse_seconds"][key] = round(reused, 3)
         result.update(ready=True, hooks=[a["id"] for a in hooks],
                       body=[{"beat": i, "action": a["id"]} for i, a in body],
                       hook_choices=[[a["id"] for a in opts] for opts in hook_options],
@@ -146,16 +184,18 @@ def plan_card(card, actions, reserved, minimum=30, target=None):
     return result
 
 
-def series_plan(deck, rushes, question):
+def series_plan(deck, rushes, question, *, history=(), story_edit=False, stills=()):
     cards = deck["angles"]
     keys = [c["id"] for c in cards]
     if len(set(keys)) != len(keys) or any(not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", k) for k in keys):
         raise ValueError("Mỗi góc kể cần slug riêng.")
     wanted = select_angle(cards, question)
     indexed = {a["id"]: a for a in rushes["actions"]}
-    reserved, plans = [], []
-    for card in sorted(cards, key=lambda c: c["id"] != wanted):
-        plan = plan_card(card, rushes["actions"], reserved, *card_timing(deck, card))
+    reserved, plans = list(history), []
+    # Plan the whole deck in a stable order, even when each episode is run separately.
+    order = cards if story_edit else sorted(cards, key=lambda c: c["id"] != wanted)
+    for card in order:
+        plan = plan_card(card, rushes["actions"], reserved, *card_timing(deck, card), story_edit=story_edit, stills=stills)
         if plan["ready"]:
             def planned(spec, action_id):
                 action = indexed[action_id]
@@ -163,12 +203,17 @@ def series_plan(deck, rushes, question):
             proof = [planned(card["beats"][item["beat"]], item["action"]) for item in plan["body"]
                      if card["beats"][item["beat"]]["stage"] == "proof"]
             plan["shared_proof"] = [a["id"] for a in proof if any(intersects(a, old) for old in reserved)]
-            reserved.extend([planned(card["hooks"][0], plan["hooks"][0]), *proof])
+            if story_edit:
+                reserved.extend(planned(spec, key) for spec, key in zip(card["hooks"], plan["hooks"]))
+                reserved.extend(planned(card["beats"][row["beat"]], row["action"]) for row in plan["body"])
+            else:
+                reserved.extend([planned(card["hooks"][0], plan["hooks"][0]), *proof])
         plans.append(plan)
-    return {"question": question, "selected": wanted, "angles": plans}
+    plans.sort(key=lambda plan: plan["id"] != wanted)
+    return {"question": question, "selected": wanted, "angles": plans, **({"story_edit": True} if story_edit else {})}
 
 
-def compare_hooks(exports, card, plan, indexed, ffmpeg, opening_text=None, *, sources):
+def compare_hooks(exports, card, plan, indexed, ffmpeg, opening_text=None, *, sources, earlier_hooks=()):
     """Compare the encoded openings. These checks judge legibility/intent, not retention."""
     results = []
     for key, path, spec, action_id in zip("ab", exports, card["hooks"], plan["hooks"]):
@@ -192,20 +237,35 @@ def compare_hooks(exports, card, plan, indexed, ffmpeg, opening_text=None, *, so
             hits = audio_evidence(mix, raw, None)
             sound_ok = len(hits) >= 2 and median(h["source_match"] for h in hits) >= 0.55
             evidence["audio_windows"] = hits
-        caption = set(words(opening_text[key] if opening_text is not None else spec.get("text", "")))
+        text = opening_text[key] if opening_text is not None else spec.get("text", "")
+        caption = set(words(text))
+        if "opening_reuse_seconds" in plan:
+            from copy_desk import hook_notes
+            proof = plan.get("product_test", {}).get(key, {})
+            evidence.update(opening_reuse_seconds=plan["opening_reuse_seconds"][key],
+                            opening_still=plan.get("opening_still", {}).get(key, False),
+                            first_proof=proof.get("first"), payoff_end=proof.get("payoff_end"),
+                            hook_notes=hook_notes(text, earlier_hooks))
         keywords = {t for phrase in card["keywords"] for t in words(phrase)}
         topic_matches = sorted(caption & keywords)
         results.append({"hook": key, "file": path.name, "source_action": action_id, "opening_samples": 16,
                         "near_black": dark, "near_white": bright, "sound_evidence_ok": sound_ok,
                         "caption_topic_matches": topic_matches, **evidence})
     def priority(row):
-        return (row["near_black"] + row["near_white"], not row["sound_evidence_ok"], -len(row["caption_topic_matches"]))
+        return (row["near_black"] + row["near_white"], not row["sound_evidence_ok"],
+                row.get("opening_still", False), len(row.get("hook_notes", [])), (row.get("first_proof") or 0) > 3,
+                row.get("opening_reuse_seconds", 0), row.get("payoff_end") or 0, -len(row["caption_topic_matches"]))
     best = min(results, key=priority)
+    if "opening_reuse_seconds" in plan:
+        return {"preferred": best["hook"], "samples": results,
+                "criteria": "Ưu tiên hình rõ, tiếng thử đúng, cảnh động, câu mở cụ thể, có bằng chứng trong 3 giây, ít lặp nguồn, kết quả sớm và chữ sát chủ đề. Hòa chọn A."}
     return {"preferred": best["hook"], "samples": results,
             "criteria": "Ưu tiên mở rõ hình, có tiếng nguồn khi thử âm, rồi tới chữ gọi đúng câu hỏi. Nếu bằng nhau, ưu tiên A."}
 
 
 def make_brief(deck, card, plan, variant, intake_path, actions, source_settings, music, *, auto_assets=False):
+    from copy_desk import string_list
+    holds = list(dict.fromkeys(string_list(deck, "hold_terms") + string_list(card, "hold_terms")))
     minimum, target = card_timing(deck, card)
     takes = [(card["hooks"][variant], actions[plan["hooks"][variant]])]
     takes.extend((card["beats"][row["beat"]], actions[row["action"]]) for row in plan["body"])
@@ -215,15 +275,16 @@ def make_brief(deck, card, plan, variant, intake_path, actions, source_settings,
         take = {key: deepcopy(action[key]) for key in ("source", "in", "out", "tags", "description", "evidence")}
         take["evidence"] = take["evidence"] or take["description"]
         take.update(deepcopy(source_settings.get(take["source"], {})))
-        if "screen_blur" in spec:
-            take["screen_blur"] = deepcopy(spec["screen_blur"])
+        for key in ("screen_blur", "mute_source", "zoom", "anchor_x", "anchor_y", "wind_filter", "stabilize"):
+            if key in spec:
+                take[key] = deepcopy(spec[key])
         if action.get("focus_box") is not None:
             take["focus_box"] = action["focus_box"]
         window = card_window(spec, action) if "frame_edit" in spec else take
         duration = round((window["out"] - window["in"]) * 30) / 30
         beat = {"id": "open" if not index else f"beat-{index:02d}", "stage": stage, "purpose": spec["purpose"],
                 "candidates": [take], "audio_role": spec.get("audio", "broll")}
-        if "copy" in spec or "post_copy" in card or auto_assets:
+        if "copy" in spec or "post_copy" in card or auto_assets or "product_test" in card:
             take["reviewed"] = action.get("reviewed") is True
         if spec.get("text") or "copy" in spec:
             intent = {"purpose": {"detail":"proof", "context":"action"}.get(stage, stage),
@@ -239,11 +300,15 @@ def make_brief(deck, card, plan, variant, intake_path, actions, source_settings,
                 beat[field] = deepcopy(spec[field])
         beats.append(beat)
     return {"episode": card["id"], "product": deck["product"], "question": card["question"], "takeaway": card["takeaway"],
+            **({"story_edit": "opening_reuse_seconds" in plan} if "story_edit" in deck or "opening_reuse_seconds" in plan else {}),
+            **({"previous_timelines": deck["previous_timelines"]} if "previous_timelines" in deck else {}),
             "intake": os.path.relpath(intake_path, deck["_folder"]), "min_duration": minimum, "affiliate": deck.get("affiliate", False),
             **({"target_duration": target} if target is not None else {}),
             **({"research": deck["research"]} if "research" in deck else {}), "claims": card.get("claims", []), "beats": beats,
             **({"music": {"file": os.path.relpath(music["path"], deck["_folder"])}} if music else {}),
             "master_db": deck.get("master_db", 0),
+            **({"hold_terms": holds} if holds else {}),
+            **({"product_test": deepcopy(card["product_test"])} if "product_test" in card else {}),
             **({"caption_readability": deck["caption_readability"]} if "caption_readability" in deck else {}),
             **({"post_copy": card["post_copy"]} if "post_copy" in card else {})}
 
@@ -278,7 +343,7 @@ def copy_sheet(timelines, version):
     return "\n".join(lines), openings
 
 
-def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=None):
+def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=None, finish=False):
     from rushes import scan_rushes, write_rushes_board
     from studio_assets import select_asset
 
@@ -286,6 +351,8 @@ def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=N
         raise ValueError("Phiên bản cần có dạng v01.")
     if desk and mode not in ("full", "review"):
         raise ValueError("Dùng studio --desk với --mode full hoặc review để duyệt trên MP4 toàn tập.")
+    if finish and mode != "full":
+        raise ValueError("Dùng studio --finish với --mode full.")
     folder = deck_path.parent
     if "raw" in folder.parts:
         raise ValueError("Lưu story card ngoài raw.")
@@ -318,7 +385,18 @@ def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=N
     notes = folder / deck.get("notes", "scene-notes.json")
     rushes = scan_rushes(intake_path, notes if notes.is_file() else None, api.get_tool("ffmpeg"),
                          cache_dir=intake_path.parent / "rushes-cache")
-    plan = series_plan(deck, rushes, question)
+    from director import previous_source_intervals
+    from story_review import past_hooks
+    saved = folder / "series" / select_angle(deck["angles"], question) / f"studio-{version}.json"
+    default = intake["channel"] == "tri-lowtech" and (not saved.exists() or read_object(saved).get("story_edit") is True)
+    story_edit = deck.get("story_edit", default)
+    if type(story_edit) is not bool:
+        raise ValueError("story_edit cần true hoặc false.")
+    prior = (previous_source_intervals(deck["previous_timelines"], folder, intake_path, intake["sources"])
+             if "previous_timelines" in deck else {})
+    history = [{"source": src, "in": a, "out": b} for src, ranges in prior.items() for a, b in ranges]
+    stills = {s["file"] for s in intake["sources"] if s.get("still_source")}
+    plan = series_plan(deck, rushes, question, history=history, story_edit=story_edit, stills=stills)
     group = folder / "series" / plan["selected"]
     store = api.store_versioned_json
     store(group / f"rushes-{version}.json", rushes, "Rushes")
@@ -379,15 +457,18 @@ def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=N
             api.render(timeline, output, preview=True, interval=("0", "6"))
         exports.append(output)
     sources = {s["file"]: (intake_path.parent / s["path"]).resolve() for s in intake["sources"]}
-    trial = compare_hooks(exports, card, choice, indexed, api.get_tool("ffmpeg"), opening_text, sources=sources)
+    trial = compare_hooks(exports, card, choice, indexed, api.get_tool("ffmpeg"), opening_text, sources=sources,
+                          earlier_hooks=past_hooks(folder, deck.get("previous_timelines", [])) if story_edit else ())
     store(group / f"hook-review-{version}.json", trial, "So hai đoạn mở")
     if hook == "auto":
         hook = trial["preferred"]
     print(f"Hook đề xuất {trial['preferred'].upper()} · hook chọn {hook.upper()}")
     if mode == "hooks":
         return
+    if finish and full.exists():
+        raise ValueError("Đã có bản xuất. Tăng phiên bản để hậu kỳ.")
     project = use_selected_direction(timelines["ab".index(hook)], main, intake_path,
-                                     series_requirements(folder, deck), api)
+                                     series_requirements(folder, deck), api, finish=finish)
     if full.exists():
         api.check_export(full, expected_frames=sum(round((c["out"] - c["in"]) * 30) for c in project["clips"]))
     else:
@@ -395,7 +476,7 @@ def studio(intake_path, question, *, deck_path, version, mode, hook, api, desk=N
     review_episode(main, full, api, version, desk=desk)
 
 
-def use_selected_direction(selected, main, intake, requirements, api):
+def use_selected_direction(selected, main, intake, requirements, api, *, finish=False):
     """Publish the exact decisions already made for the selected opening in the episode folder."""
     cut_name = selected.name.replace("timeline-", "cut-", 1)
     direction_name = selected.name.replace("timeline-", "direction-", 1)
@@ -408,6 +489,9 @@ def use_selected_direction(selected, main, intake, requirements, api):
             change["file"] = bed["file"]
     cut_path = main.with_name(cut_name)
     project = compile_edit(intake, cut, cut_path, main, fps=api.FPS, **requirements)
+    if finish:
+        from finishing import prepare
+        prepare(project, main, trace, api.get_tool("ffmpeg"))
     api.store_versioned_json(cut_path, cut, "Cut")
     api.store_timeline(main, project)
     api.store_versioned_json(main.with_name(direction_name), trace, "Báo cáo dựng")

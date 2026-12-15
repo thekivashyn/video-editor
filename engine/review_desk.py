@@ -83,6 +83,8 @@ def write_desk(output, report, ffmpeg, *, direction_path=None):
         "findings": report["findings"], "check": report["human_review"],
         "timeline_sha256": report["timeline_sha256"], "export_sha256": file_hash(video),
         "rhythm": direction.get("rhythm"),
+        "productTest": report.get("product_test"),
+        "finishing": report.get("finishing"),
         "recordings":[{k:row[k] for k in ("role","source","in","out","at")}
                       for row in project.get("field_audio", [])],
     }
@@ -121,4 +123,61 @@ def write_comparison(output, editions):
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     template = Path(__file__).with_name("compare.html").read_text(encoding="utf-8")
     store_versioned_text(output, template.replace("__COMPARISON__", payload), "Trang so sánh")
+    return output
+
+
+def write_room(manifest, output, ffprobe):
+    """Index existing desks. Never copy movies or include absolute paths in the HTML."""
+    from urllib.parse import unquote
+    from edit import store_versioned_text
+    from screening import probe, video_duration
+
+    output, manifest = output.resolve(), manifest.resolve()
+    if "raw" in output.parts or output.suffix.lower() != ".html" or output.exists():
+        raise ValueError("Chọn HTML mới ngoài raw.")
+    items = read_object(manifest).get("episodes")
+    if not isinstance(items, list) or not items:
+        raise ValueError("Cần ít nhất một tập trong episodes.")
+
+    def link(path):
+        return quote(os.path.relpath(path, output.parent))
+
+    episodes = []
+    for item in items:
+        desk = (manifest.parent / item["desk"]).resolve()
+        marker = '<script type="application/json" id="data">'
+        payload = desk.read_text(encoding="utf-8").partition(marker)[2].partition("</script>")[0]
+        if not payload:
+            raise ValueError(f"Bàn duyệt không hợp lệ · {desk.name}")
+        data = json.loads(payload)
+        movie = (desk.parent / unquote(data["video"])).resolve()
+        if file_hash(movie) != data["export_sha256"]:
+            raise ValueError(f"MP4 đã thay đổi · {movie.name}")
+        before = (manifest.parent / item["before"]).resolve()
+        fps = data["fps"]
+        size = None
+        for path in (movie, before):
+            info = probe(path, ffprobe)
+            video = next((s for s in info["streams"] if s["codec_type"] == "video"), None)
+            if not video or abs(video_duration(info)-data["duration"]) > .5/fps:
+                raise ValueError(f"Hai bản cần cùng thời lượng · {path.name}")
+            current = video["width"], video["height"]
+            if (size and size != current) or int(video.get("nb_frames", 0)) != round(data["duration"]*fps):
+                raise ValueError("Hai bản cần cùng kích thước và số khung hình.")
+            size = current
+        points = item.get("points") or [[s["start"], s["id"]] for s in data["shots"][:5]]
+        if not all(type(t) in (int, float) and 0 <= t < data["duration"] and isinstance(label, str)
+                   for t, label in points):
+            raise ValueError("Rà mốc so sánh của tập.")
+        shot = next(s for s in data["shots"] if s["end"] > points[0][0])
+        master = data.get("finishing") or {}
+        episodes.append(dict(title=item.get("title", data["title"]), channel=item.get("channel", data["channel"]),
+                             date=item.get("date", data.get("shoot")), note=item.get("note", ""),
+                             points=points, before=link(before), after=link(movie), desk=link(desk),
+                             width=size[0], height=size[1], image=shot["image"], duration=data["duration"],
+                             count=len(data["shots"]), gain=master.get("gain_db"), levels=master.get("decoded"),
+                             alerts=len(data["findings"]), checks=len(data["check"])))
+    template = Path(__file__).with_name("review_room.html").read_text(encoding="utf-8")
+    payload = json.dumps(episodes, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
+    store_versioned_text(output, template.replace("__EPISODES__", payload), "Phòng hậu kỳ")
     return output

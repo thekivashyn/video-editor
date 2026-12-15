@@ -5,6 +5,10 @@ description: Lên brief TikTok, quay và dựng footage thật cho tri-lowtech, 
 
 # Sản xuất video TikTok
 
+Khi chốt hình, nhạc, tiếng hiện trường và lời đọc, chạy [hậu kỳ theo kênh](../../engine/HAU-KY.md). Dùng `direct --finish --preview --desk` kèm đường dẫn HTML cho tập mới hoặc `finish` trên timeline đã chốt. Rà mục cần nghe, xem cùng khung trước và sau, đọc lại báo cáo MP4 đủ độ phân giải khi bàn giao. Giữ các lưu ý về nguồn âm thanh trong ghi chú đăng.
+
+Với yêu cầu voice-over AI nam tiếng Việt chưa chỉ định giọng hoặc giao quyền chọn, gửi [bàn nghe 30 giọng](../../tiktok/tri-lowtech/edits/voice-lab/index.html) để anh chọn mã trước khi tạo tiếng. Khi đã có mã, áp dụng [quy trình voice-over](../../engine/VOICEOVER.md).
+
 Đọc skill của kênh và [quy tắc xuất](../../tiktok/AGENTS.md). Nếu anh chưa quay, giao shot list ngắn theo hành động cần thấy. Nếu đã có footage, rà cả cảnh mở, cảnh chứng minh và cảnh kết trước khi quyết định có cần quay thêm. Xem [góc máy, ánh sáng và cân màu](references/camera-and-color.md) khi chuẩn bị quay hoặc xử lý vấn đề về hình. Khi lên chủ đề, chuẩn bị đăng hoặc đọc số liệu, dùng [quy trình rút từ Creator Academy](references/creator-academy.md).
 
 ## Chọn cảnh và nhịp dựng
@@ -40,6 +44,8 @@ description: Lên brief TikTok, quay và dựng footage thật cho tri-lowtech, 
 5. Dùng [bàn duyệt](../../engine/README.md#duyệt-và-nhận-góp-ý-trên-mp4) để rà toàn tập và ghi nhận xét. Khi nhận JSON góp ý, chạy `screen` kèm `--notes` và `--report` trên đúng file đã xem. Đọc `editor_comment` theo mốc raw. Chuyển thay đổi cần giữ sang brief hoặc cut ở phiên bản tiếp theo. Kiểm lại đoạn sửa và toàn tập trước khi giao.
 
 ## Duyệt bài cho cả series
+
+Ghi từng tập mang lại điều gì mới khi xem liền với tập trước. Với series TikTok, chạy `sh engine/edit.sh story-review <series.json>` trên bản đã lưu để kiểm tra 3 giây đầu, câu mở và các đoạn dùng chung. Với Tri Lowtech, [đánh dấu kết quả của phép thử](../../engine/TRI-LOWTECH.md#dựng-để-người-xem-thấy-kết-quả) và so các phương án mở theo đúng ngữ cảnh. Chỉ dùng các mốc của báo cáo để chọn đoạn cần xem lại. [TikTok Shop Việt Nam về nội dung lặp lại](https://seller-vn.tiktok.com/university/essay?knowledge_id=804038757336849&lang=vi-VN)
 
 Trước khi chốt chữ trên hình và mô tả bài đăng, so câu mở, bằng chứng và câu kết với giọng của kênh. [Cách viết lời theo cảnh](references/copy-desk.md)
 

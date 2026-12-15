@@ -50,6 +50,17 @@ video{width:100%;height:100%;position:absolute;object-fit:contain;inset:0}
 aside{display:flex;flex-flow:column;min-height:0;height:clamp(495px,calc(100dvh - 124px),930px)}
 h1{font-size:clamp(23px,2.1vw,33px);font-weight:600;line-height:1.2;letter-spacing:-.8px;margin:7px 0 12px;overflow-wrap:anywhere}
 .overline{font-size:11px;text-transform:uppercase;font-weight:650;letter-spacing:1.5px;color:var(--mint)}
+#samples{padding:10px 12px 11px;border:1px solid #35463d;border-radius:10px;background:#161f1c}
+#samples .row{gap:7px;flex-wrap:wrap}
+#samples button{flex:1 1 115px;text-align:left;padding:7px 9px;overflow-wrap:anywhere;background:#24332c}
+#samples button[aria-pressed=true]{color:#101914;background:var(--mint)}
+#samples button small{display:block;font:11px var(--mono);margin-top:3px;opacity:.8}
+#samples p{font-size:12px;margin:7px 0 0}
+#samples .overline{margin-bottom:8px}
+#samples .caution{color:var(--amber)}
+body.testing aside{height:auto;max-height:none}
+body.testing #list{flex:auto;max-height:clamp(225px,calc(100dvh - 526px),555px)}
+@media(max-width:740px){body.testing #list{max-height:52dvh}}
 nav{gap:18px;border-bottom:1px solid var(--line)}
 nav button{border-radius:0;padding:11px 0;background:none;border:0;border-bottom:2px solid transparent;color:var(--soft)}
 nav button:hover,nav button[aria-pressed=true]{color:var(--ink);background:none;border-color:var(--mint)}
@@ -104,6 +115,11 @@ select{width:100%;margin-bottom:14px}
 </section>
 <aside>
   <div class="overline" id="meta"></div><h1 id="title"></h1>
+  <div id="samples" hidden>
+    <div class="overline">Phát lặp phép thử</div>
+    <div class="row" id="sampleButtons"></div>
+    <p id="sampleStatus" role="status"></p>
+  </div>
   <nav aria-label="Nội dung duyệt">
     <button id="scenes">Cảnh <span></span></button>
     <button id="checks">Cần xem <span></span></button>
@@ -146,6 +162,7 @@ const caption = s => cues.filter(c => c.start<s.end && c.end>s.start)
 const flags = [...data.findings,...data.check];
 const feedback = [];
 let mode="scenes", index=-1, loop=-1, editingAt=0, dirty=false;
+let sample=null;
 function el(tag, text, className) {
   const node=document.createElement(tag);
   if (text != null) node.textContent=text;
@@ -155,11 +172,53 @@ function el(tag, text, className) {
 document.title=$("title").textContent=data.title;
 $("info").textContent=[data.channel,data.shoot,data.version].filter(Boolean).join("  /  ");
 $("meta").textContent=[data.profile||data.channel,data.aspect,duration.toFixed(2)+" giây",fps+" fps"].join("   ·   ");
+if(data.finishing){
+  const m=data.finishing.decoded;
+  $("meta").textContent+="   ·   "+(m.lufs==null?"Chưa đo được LUFS":m.lufs+" LUFS   ·   "+m.true_peak+" dBTP");
+}
 const [frameWidth,frameHeight]=data.aspect.split(":").map(Number);
 document.body.classList.toggle("wide",frameWidth>=frameHeight);
 $("scenes").lastElementChild.textContent=shots.length;
 $("checks").lastElementChild.textContent=flags.length;
 const bars=[];
+const test=data.productTest;
+const sampleButtons=new Map();
+function chooseSample(check) {
+  sample=check;
+  for(const [row,button] of sampleButtons) button.setAttribute("aria-pressed",row===sample);
+  if(!test) return;
+  const status=$("sampleStatus");
+  const warning=check?.sound && check.background!=="clear";
+  status.classList.toggle("caution",!!warning);
+  if(warning) status.textContent=check.background||"Nghe lại tiếng lọt vào mic.";
+  else if(check) status.textContent=check.source+" · "+check.in.toFixed(2)+"–"+check.out.toFixed(2)+" s · Bấm lại để thoát lặp.";
+  else {
+    const parts=["Mốc đầu "+stamp(test.first)];
+    if(test.source_db!=null) parts.push("Gain chung "+test.source_db+" dB");
+    if(test.gain_spread_db!=null) parts.push("Chênh gain trên MP4 "+test.gain_spread_db+" dB");
+    status.textContent=parts.join(" · ");
+  }
+}
+if(test){
+  document.body.classList.add("testing");
+  $("samples").hidden=false;
+  for(const check of test.checks){
+    const b=el("button",check.label);
+    b.append(el("small",stamp(check.start)+" – "+stamp(check.end)));
+    b.title=check.source+" · "+check.in+"–"+check.out+"s";
+    b.onclick=()=>{
+      if(sample===check){chooseSample(null);return}
+      loop=-1;
+      $("loop").setAttribute("aria-pressed",false);
+      chooseSample(check);
+      video.currentTime=check.start;
+      video.play().catch(()=>{if(video.error) chooseSample(null)});
+    };
+    sampleButtons.set(check,b);
+    $("sampleButtons").append(b);
+  }
+  chooseSample(null);
+}
 function markTrack(id,at,end,name,tip,style){
   const track=$(id), button=el("button",name,style);
   track.hidden=false;
@@ -198,6 +257,7 @@ const progress=shots.map((s,i)=>{
   return fill;
 });
 function jump(at) {
+  if(sample) chooseSample(null);
   video.pause();
   at=Math.max(0,Math.min(duration-1/fps,at));
   if(loop>=0) loop=scene(at);
@@ -229,6 +289,10 @@ function draw() {
     if(isShot && flags.some(f=>f.shot===row.id)) body.append(el("em","Cần xem"));
     if(isShot && row.role==="proof") body.append(el("em"," Nghe tiếng gốc"));
     if(isShot){
+      const post=data.finishing?.shots[n];
+      if(post?.shift)body.append(el("small","Cân sáng "+(post.shift>0?"+":"")+post.shift+" mức"));
+      if(post?.zoom)body.append(el("small","Ô phóng "+post.zoom+"×"));
+      if(post?.state==="screen_protected")body.append(el("small","Giữ toàn màn hình · không đủ chỗ phóng an toàn"));
       const choices=[row.music&&"♫ "+row.music,...(row.sfx||[]),row.graphic].filter(Boolean);
       if(choices.length)body.append(el("small",choices.join(" · ")));
       if(row.trim){
@@ -276,6 +340,7 @@ function sync() {
 }
 function tick(){
   if(video.paused) return;
+  if(sample && !video.seeking && video.currentTime>=sample.end-0.001) video.currentTime=sample.start;
   if(loop>=0 && video.currentTime>=shots[loop].end-0.001) video.currentTime=shots[loop].start;
   sync();
   animation=requestAnimationFrame(tick);
@@ -284,11 +349,17 @@ let animation;
 video.onplay=()=>{cancelAnimationFrame(animation);tick()};
 video.onpause=()=>cancelAnimationFrame(animation);
 video.ontimeupdate=video.onseeked=sync;
-video.onended=()=>{if(loop>=0){video.currentTime=shots[loop].start;video.play()}};
+video.onseeking=()=>{
+  if(sample && (video.currentTime<sample.start-.005 || video.currentTime>sample.end+.04)) chooseSample(null);
+};
+video.onended=()=>{
+  if(sample || loop>=0){video.currentTime=sample?sample.start:shots[loop].start;video.play()}
+};
 video.onerror=()=>{
   $("missing").hidden=false;
   $("missing").textContent="Không mở được "+data.filename+". Giữ trang HTML và video ở đúng vị trí trong dự án.";
   for (const key of ["add","loop","prev","next","mute"]) $(key).disabled=true;
+  for (const button of sampleButtons.values()) button.disabled=true;
 };
 video.onvolumechange=()=>{
   $("mute").textContent=video.muted?"Bật tiếng":"Tắt tiếng";
@@ -297,6 +368,7 @@ video.onvolumechange=()=>{
 video.src=data.video;
 $("mute").onclick=()=>video.muted=!video.muted;
 $("loop").onclick=()=>{
+  if(sample) chooseSample(null);
   loop=loop<0?index:-1;
   $("loop").setAttribute("aria-pressed",loop>=0);
   if(loop>=0){video.currentTime=shots[loop].start;video.play()}

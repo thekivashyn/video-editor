@@ -102,6 +102,33 @@ def retention_by_scene(points, spans, fps):
     return mapped
 
 
+def retention_experiment(points, proof):
+    """Pick a range to watch, never invent a precise exit time between observations."""
+    drops = [(a, b) for a, b in zip(points, points[1:]) if a["pct"] > b["pct"]]
+    if not drops:
+        return None
+    start, end = max(drops, key=lambda pair: pair[0]["pct"] - pair[1]["pct"])
+    first, payoff = proof.get("first"), proof.get("payoff_end")
+    if first is not None and end["at"] <= first:
+        phase = "before_test"
+        change = "Thử mở bằng chính thao tác, chuyển phần giới thiệu ra sau."
+    elif payoff is not None and start["at"] >= payoff:
+        phase = "after_payoff"
+        change = "Thử thay cảnh nhắc lại bằng một tình huống dùng thật sau kết quả."
+    elif first is not None and payoff is not None and first <= start["at"] and end["at"] <= payoff:
+        phase = "during_test"
+        change = "Thử bỏ chữ phụ ở đoạn thử để nhìn rõ thao tác, giữ nguyên tiếng và kết quả."
+    elif end["at"] <= 3:
+        phase = "opening"
+        change = "Thử mở khác với cùng phần thân, kiểm tra cả lúc tắt tiếng."
+    else:
+        phase = "unresolved"
+        change = "Đọc thêm mốc retention sát hai đầu thao tác trước khi chọn cách sửa."
+    return {"from": start["at"], "to": end["at"], "from_scene": start["scene"], "to_scene": end["scene"],
+            "drop_points": round(start["pct"] - end["pct"], 3), "phase": phase, "try": change,
+            "note": "Khoảng giảm nhiều điểm phần trăm nhất giữa hai mốc đã nhập. Xem lại toàn khoảng, chưa kết luận nguyên nhân."}
+
+
 def post_insights(timeline_path, snapshot_path, *, fps, source_duration):
     project = read_object(timeline_path)
     if delivery_platform(project) != "tiktok":
@@ -126,7 +153,16 @@ def post_insights(timeline_path, snapshot_path, *, fps, source_duration):
     metrics = read_metrics(snapshot)
     if "average_watch_seconds" in metrics:
         metrics["average_watch_pct"] = round(100 * metrics["average_watch_seconds"] / duration, 2)
-    return {
+    retention = retention_by_scene(snapshot.get("retention", []), spans, fps)
+    for row in retention:
+        for cue in project.get("voiceover", []):
+            if cue.get("ai_preset") and "out" in cue:
+                offset = row["at"] - cue.get("at", 0)
+                if 0 <= offset < cue["out"] - cue.get("in", 0):
+                    row["narration"] = {"preset": cue["ai_preset"], "model": cue.get("ai_model"),
+                                        "text": cue.get("text"), "offset": round(offset, 3)}
+                    break
+    result = {
         "video_url": url,
         "channel": channel,
         "timeline": str(timeline_path),
@@ -136,5 +172,12 @@ def post_insights(timeline_path, snapshot_path, *, fps, source_duration):
         "age_hours": round(age / 3600, 2),
         "duration_seconds": round(duration, 6),
         "metrics": metrics,
-        "retention": retention_by_scene(snapshot.get("retention", []), spans, fps),
+        "retention": retention,
     }
+    if channel == "tri-lowtech" and len(retention) >= 2:
+        from story_review import matching_direction
+        direction = matching_direction(timeline_path, project)
+        proof = direction[0].get("product_test", {}) if direction else {}
+        if experiment := retention_experiment(retention, proof):
+            result["experiment"] = experiment
+    return result

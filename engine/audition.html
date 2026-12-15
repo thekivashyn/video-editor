@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tri Lowtech · Nghe chọn giọng</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;padding:5vh 5vw;max-width:1060px;color:#18342e;background:#f4f3ec;font:17px/1.5 system-ui}
+header,section{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}
+header{font:700 13px monospace;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid;padding-bottom:15px}
+h1{font-size:clamp(36px,6vw,64px);margin:28px 0 4px;letter-spacing:-.05em;line-height:1.15}
+p{max-width:680px;margin:14px 0 24px}section{background:#163c36;color:#fff;padding:16px 22px;border-radius:16px}
+main{margin-top:16px;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr))}
+article{background:white;border-radius:16px;padding:20px;border:2px solid transparent}article.active{border-color:#157056;background:#e1f5de}
+b{font-size:19px}small{display:block;margin:5px 0 18px;color:#53655e}audio{display:block;width:100%;max-width:410px;height:44px}
+footer{margin-top:25px;font-size:14px}a{color:inherit}
+</style>
+<header><span>Tri Lowtech　/　Phòng thu</span><span>{{model}}</span></header>
+<h1>Chọn giọng kể</h1><p>“{{text}}”</p>
+<section>Nghe liền theo thứ tự<audio controls preload="metadata" src="all.wav"></audio></section>
+<main>{{cards}}</main>
+<footer>Chọn một giọng để nghe riêng. Giữ nguyên âm lượng khi so và gửi lại tên hoặc số cho em. <a href="{{url}}">Nguồn giọng AI</a></footer>
+<script>
+const players=[...document.querySelectorAll('audio')];
+for(const a of players){
+ a.onplay=()=>{for(const b of players)if(b!==a)b.pause(); a.parentElement.classList.add('active')};
+ a.onpause=()=>a.parentElement.classList.remove('active');
+}
+</script></html>

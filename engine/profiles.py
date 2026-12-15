@@ -22,9 +22,20 @@ def catalog():
             "aspects": {key: {"delivery": canvas_size(key), "preview": canvas_size(key, 2)} for key in ASPECTS}}
 
 
+CHANNEL_PROFILES = {"tri-lowtech": "product", "u40saphuu": "tutorial", "vochongconhau": "vlog"}
+
+
 def resolve_profile(brief, intake):
     platform = delivery_platform(intake)
-    fallback = "product" if platform == "tiktok" or brief.get("affiliate") else "freeform"
+    fallback = "product" if platform == "tiktok" else "freeform"
+    if platform != "local":
+        fallback = CHANNEL_PROFILES.get(intake.get("channel"), fallback)
+    beats = brief.get("beats")
+    if (brief.get("affiliate") or "product_test" in brief
+            or platform == "tiktok" and isinstance(beats, list) and beats and isinstance(beats[0], dict)
+            and beats[0].get("stage") == "hook" and any(
+                isinstance(b, dict) and b.get("stage") == "proof" for b in beats)):
+        fallback = "product"
     profile = brief.get("profile", fallback)
     if not isinstance(profile, str) or profile not in PROFILES:
         raise ValueError("Chọn profile trong " + ", ".join(PROFILES) + ".")

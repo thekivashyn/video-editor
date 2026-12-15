@@ -703,12 +703,22 @@ def clip_filters(clip, i, seconds, stream, has_audio, preset, width, height, gra
     colors, pixel_format = scaled_colors(scale, stream, grade)
     hdr = stream.get("color_transfer") in HDR_TRANSFERS
     video = f"[{i}:v:0]" + blur_filters(clip.get("screen_blur", []), i, stream, seconds, bool(hdr or grade), scratch)
-    video += f"setpts=PTS-STARTPTS,fps={FPS}:start_time=0,{colors},format={pixel_format},{frame}"
+    video += f"setpts=PTS-STARTPTS,fps={FPS}:start_time=0,"
+    if "screen_lens" in clip:
+        from finishing import lens_filter
+        if hdr or grade or clip.get("fit") != "contain":
+            raise ValueError("Ô phóng màn hình cần nguồn SDR và fit contain.")
+        video += lens_filter(clip["screen_lens"], width, height, scale, frame, i)
+    else:
+        video += f"{colors},format={pixel_format},{frame}"
     denoise = number(clip.get("chroma_denoise", 0), "chroma_denoise", 0, 3)
     if denoise:
         video += f",hqdn3d=0.3:{n(denoise)}:0.55:{n(denoise * 1.5)}"
     if grade:
         video += "," + lut_filters(grade.name)
+    if "tone_shift" in clip:
+        from finishing import tone_filter
+        video += "," + tone_filter(clip["tone_shift"])
     if "stabilization" in clip:
         from stabilize import transform
         video += ",format=yuv420p," + transform(clip, width, height)
@@ -809,7 +819,7 @@ def store_timeline(timeline, project):
     store_versioned_json(timeline, project, "Timeline")
 
 
-def direct_episode(brief_path, timeline, *, preview=False, full=False, desk=None, aspects=None):
+def direct_episode(brief_path, timeline, *, preview=False, full=False, desk=None, aspects=None, finish=False):
     from functools import lru_cache
 
     from caption_art import measure_captions
@@ -863,6 +873,9 @@ def direct_episode(brief_path, timeline, *, preview=False, full=False, desk=None
             locked = {s["scene"]: s["ranked_candidates"][0]["take"]["candidate"]["candidate_index"]
                       for s in trace["shots"]}
         project = compile_edit(intake_path, cut, cut_path, target, fps=FPS, **requirements)
+        if finish:
+            from finishing import prepare
+            prepare(project, target, trace, get_tool("ffmpeg"))
         if cues := trace.get("transcript", {}).get("cues"):
             srt = target.with_name(f"subtitles-{version[1]}.srt")
             if srt.exists() and srt.read_text(encoding="utf-8") != serialize(cues):
@@ -921,11 +934,17 @@ def finish_direction(timeline, cut_path, report, cut, project, trace, desk, *, p
     print(report)
     if preview or full:
         output = render(timeline, preview=preview)
-        if desk:
+        if desk or "finishing" in project:
             from review_desk import write_desk
             from screening import screen_export
             result = screen_export(timeline, output, ffmpeg=get_tool("ffmpeg"), ffprobe=get_tool("ffprobe"))
-            print(write_desk(desk, result, get_tool("ffmpeg")))
+            if "finishing" in project:
+                kind = "preview" if preview else "full"
+                checked = timeline.with_name(timeline.name.replace("timeline-", f"screen-{kind}-"))
+                store_versioned_json(checked, result, "Kiểm tra hậu kỳ")
+                print(f'{len(result["findings"])} lỗi · {len(result["human_review"])} mốc cần duyệt · {checked}')
+            if desk:
+                print(write_desk(desk, result, get_tool("ffmpeg")))
         return output
 
 
@@ -968,6 +987,14 @@ def prepare_series(manifest_path, *, preview=False):
 
 def render_series(manifest_path, *, preview=False):
     prepared = prepare_series(manifest_path, preview=preview)
+    if prepared and prepared[0][1]["channel"] == "tri-lowtech":
+        from cut import read_object
+        from story_review import review_series, still_sources
+        stills = still_sources(manifest_path, read_object(manifest_path))
+        report = review_series(((path, project, stills) for path, project, _ in prepared), FPS)
+        for row in report["episodes"]:
+            if row["notes"]:
+                print(f"Rà {row['episode']} · " + " ".join(row["notes"]))
     for timeline, project, output in prepared:
         store_timeline(timeline, project)
         print(f"{project['export_episode']} → {output}", flush=True)
@@ -985,14 +1012,18 @@ def render_series(manifest_path, *, preview=False):
             list(pool.map(preview_episode, prepared))
 
 
-def render(project_path, output=None, *, preview=False, plan_only=False, interval=None):
+def render(project_path, output=None, *, preview=False, plan_only=False, interval=None, mix_project=None):
     from library import audit, bind_assets, warnings
 
     project_path = project_path.resolve()
     folder = project_path.parent
-    project = json.loads(project_path.read_text(encoding="utf-8-sig"))
+    mix_only = mix_project is not None
+    project = mix_project if mix_only else json.loads(project_path.read_text(encoding="utf-8-sig"))
+    if "finishing" in project:
+        from finishing import validate_mix
+        validate_mix(project)
     bind_assets(project, folder)
-    if delivery_platform(project) == "tiktok":
+    if not mix_only and delivery_platform(project) == "tiktok":
         for warning in warnings(audit(project, folder)):
             print(f"Rà quyền trước khi đăng · {warning}", file=sys.stderr)
     if "research" in project:
@@ -1021,7 +1052,7 @@ def render(project_path, output=None, *, preview=False, plan_only=False, interva
         if interval is not None:
             output = output.with_stem(f"{output.stem}-{first_frame / FPS:.3f}s-{last_frame / FPS:.3f}s")
     output = output.resolve()
-    if output.suffix.lower() != ".mp4" or "raw" in output.parent.parts:
+    if output.suffix.lower() != (".wav" if mix_only else ".mp4") or "raw" in output.parent.parts:
         raise ValueError("Chọn đường dẫn MP4 mới nằm ngoài thư mục raw.")
     if not plan_only and output.exists():
         raise ValueError("Bản xuất đã có. Tăng số phiên bản hoặc chọn đường dẫn MP4 mới.")
@@ -1063,10 +1094,10 @@ def render(project_path, output=None, *, preview=False, plan_only=False, interva
             total_frames += frames
             # Keep audio from preceding shots so the mix reaches the cut with its original timing and history.
             use_audio = interval is None or clip_start < last_frame
-            use_picture = use_audio and (interval is None or total_frames > first_frame)
+            use_picture = not mix_only and use_audio and (interval is None or total_frames > first_frame)
             blend_in = transition and use_picture and (interval is None or first_frame < clip_start + transition["frames"])
             following = transitions[i+1] if i+1 < len(clips) else None
-            keep_tail = following and (interval is None or total_frames < last_frame and
+            keep_tail = not mix_only and following and (interval is None or total_frames < last_frame and
                                        first_frame < total_frames + following["frames"])
             decode_picture = use_picture or keep_tail
             if use_picture and not video_labels:
@@ -1125,7 +1156,9 @@ def render(project_path, output=None, *, preview=False, plan_only=False, interva
         validate_maximum_duration(project.get("max_duration"), total_frames, fps=FPS, label=project_path.name)
         total = total_frames / FPS
         delivery_frames = total_frames
-        if interval is None:
+        if mix_only:
+            filters.append(f"{''.join(audio_labels)}concat=n={len(audio_labels)}:v=0:a=1[source]")
+        elif interval is None:
             sequence = "".join(video + audio for video, audio in zip(video_labels, audio_labels))
             filters.append(f"{sequence}concat=n={len(clips)}:v=1:a=1[picture][source]")
         else:
@@ -1247,10 +1280,20 @@ def render(project_path, output=None, *, preview=False, plan_only=False, interva
         mix(final_tracks, "premix")
         # Leave room for peaks to rise after AAC encoding and reconstruction.
         sound = f"[premix]volume={n(master_gain)}dB,alimiter=limit=0.72:level=0:latency=1"
+        if "finishing" in project:
+            gain = number(project["finishing"]["gain_db"], "Gain cuối", -12, 6)
+            sound += f",volume={n(gain)}dB"
         if interval is not None:
             sound += (f",atrim=start_sample={first_frame * RATE // FPS}:end_sample={last_frame * RATE // FPS},"
                       "asetpts=PTS-STARTPTS")
         filters.append(f"{sound}[sound]")
+        if mix_only:
+            graph = scratch / "audio.txt"
+            graph.write_text(";\n".join(filters), encoding="utf-8")
+            run([get_tool("ffmpeg"), "-nostdin", "-v", "error", "-filter_complex_threads", "2",
+                 *inputs, "-/filter_complex", graph, "-map", "[sound]", "-c:a", "pcm_f32le",
+                 "-ar", RATE, "-t", n(total), output], cwd=scratch)
+            return output
 
         picture = "picture"
         captions = caption_cues(project, total, folder, caption_y, caption_style)
@@ -1387,6 +1430,16 @@ def main():
     rights.add_argument("--clean-to", type=Path, help="Tạo timeline mới không có lớp music")
     profiles = commands.add_parser("profiles", help="Liệt kê cấu hình dựng, khung xem và khung xuất")
     profiles.add_argument("--json", action="store_true", help="Xuất cấu hình máy đọc được")
+    finish = commands.add_parser("finish", help="Cân âm toàn tập và rà sáng, ô cận theo kênh")
+    finish.add_argument("source", type=Path)
+    finish.add_argument("output", type=Path)
+    finish.add_argument("--preview", action="store_true")
+    finish.add_argument("--video", type=Path, help="Chọn MP4 cho nguồn cũ chưa chia thư mục ngày quay")
+    finish.add_argument("--direction", type=Path, help="Báo cáo dựng gốc khi chỉ thay tiếng hoặc lời đọc")
+    finish.add_argument("--desk", type=Path)
+    room = commands.add_parser("review-room", help="Gộp bàn duyệt, so hai phiên bản tại cùng thời điểm")
+    room.add_argument("manifest", type=Path)
+    room.add_argument("output", type=Path)
     commands.add_parser("doctor", help="Kiểm tra FFmpeg, ffprobe và Swift")
     prepare = commands.add_parser("intake", help="Lập danh sách clip và bảng hình mẫu từ một buổi quay")
     prepare.add_argument("channel", help="Tên kênh hoặc dự án, ví dụ phim-ngan")
@@ -1416,6 +1469,7 @@ def main():
     direct = commands.add_parser("direct", help="Chọn cảnh theo brief, lên mix, bố trí chữ và ghép timeline")
     direct.add_argument("brief", type=Path)
     direct.add_argument("timeline", type=Path)
+    direct.add_argument("--finish", action="store_true", help="Cân sáng và đo bản phối trước và sau khi xuất")
     direct.add_argument("--aspects", nargs="+", choices=ASPECTS,
                         help="Giữ cùng cảnh, bố trí lại từng khung theo thứ tự chỉ định")
     direct.add_argument("--desk", type=Path, help="Tạo bàn duyệt HTML sau --preview hoặc --render")
@@ -1427,6 +1481,7 @@ def main():
     studio.add_argument("question", help="Câu hỏi của người xem")
     studio.add_argument("--deck", type=Path, help="Story card của sản phẩm, mặc định studio-deck.json cạnh thư mục intake")
     studio.add_argument("--version", default="v01")
+    studio.add_argument("--finish", action="store_true", help="Hậu kỳ tập đã chọn hook trong chế độ full")
     studio.add_argument("--mode", choices=("plan", "copy", "hooks", "full", "review"), default="full")
     studio.add_argument("--hook", choices=("auto", "a", "b"), default="auto", help="Bản mở dùng khi dựng toàn tập")
     studio.add_argument("--desk", type=Path, help="Tạo bàn duyệt HTML ở chế độ full hoặc review")
@@ -1450,6 +1505,9 @@ def main():
     pack.add_argument("series", type=Path)
     pack.add_argument("settings", type=Path, help="Tài khoản, lịch, sản phẩm và caption")
     pack.add_argument("output", type=Path, help="Thư mục gói đăng mới")
+    story = commands.add_parser("story-review", help="Rà câu mở, mốc trả lời và cảnh dùng lại giữa các tập TikTok")
+    story.add_argument("inputs", nargs="+", type=Path, help="Manifest series hoặc timeline theo thứ tự muốn đối chiếu")
+    story.add_argument("--report", type=Path, help="Lưu báo cáo .md hoặc .json")
     insights = commands.add_parser("post-insights", help="Đối chiếu số liệu TikTok với cảnh trong timeline đã đăng")
     insights.add_argument("timeline", type=Path)
     insights.add_argument("snapshot", type=Path, help="Số liệu đọc từ TikTok Studio hoặc Creator Search Insights")
@@ -1482,9 +1540,24 @@ def main():
     voice.add_argument("--voice", default="Linh", help="Giọng đọc macOS khi xuất AIFF")
     voice.add_argument("--reference", type=Path, help="Mẫu giọng cá nhân cho VieNeu")
     voice.add_argument("--ref-start", type=float, default=0, help="Mốc vào mẫu giọng tính bằng giây")
+    from narration import add_commands
+    add_commands(commands)
     args = parser.parse_args()
     try:
-        if args.action == "library":
+        if args.action == "finish":
+            from finishing import finish_file
+            finish_file(args.source, args.output, sys.modules[__name__], args.preview, args.desk,
+                        args.video, args.direction)
+        elif args.action == "review-room":
+            from review_desk import write_room
+            print(write_room(args.manifest, args.output, get_tool("ffprobe")))
+        elif args.action == "voice-gallery":
+            from voice_gallery import build
+            build(get_tool("ffmpeg"), run)
+        elif args.action in ("voices", "audition", "narrate"):
+            from narration import execute
+            execute(args, run, FPS)
+        elif args.action == "library":
             from library import LIBRARY, search, verify_all
             if args.check:
                 verify_all(get_tool("ffmpeg"))
@@ -1537,14 +1610,14 @@ def main():
                 render(timeline, preview=True)
         elif args.action == "direct":
             direct_episode(args.brief.resolve(), args.timeline.resolve(), preview=args.preview, full=args.render,
-                           desk=args.desk, aspects=args.aspects)
+                           desk=args.desk, aspects=args.aspects, finish=args.finish)
         elif args.action == "studio":
             from studio import studio as run_studio
 
             intake_path = args.intake.resolve()
             deck = args.deck.resolve() if args.deck else intake_path.parent.parent / "studio-deck.json"
             run_studio(intake_path, args.question, deck_path=deck, version=args.version, mode=args.mode,
-                       hook=args.hook, api=sys.modules[__name__], desk=args.desk)
+                       hook=args.hook, api=sys.modules[__name__], desk=args.desk, finish=args.finish)
         elif args.action == "rushes-board":
             from rushes import scan_rushes, write_rushes_board
 
@@ -1581,6 +1654,21 @@ def main():
             manifest = args.series.resolve()
             publish_pack(prepare_series(manifest), read_object(args.settings), args.output.resolve(),
                          check_ready, affiliate=read_object(manifest).get("affiliate", False))
+        elif args.action == "story-review":
+            from story_review import input_timelines, review_series, markdown
+
+            report = review_series(input_timelines(args.inputs), FPS)
+            if not args.report:
+                print(markdown(report))
+            else:
+                path = args.report.resolve()
+                if "raw" in path.parts or path.suffix not in {".md", ".json"}:
+                    raise ValueError("Lưu báo cáo .md hoặc .json ngoài thư mục raw.")
+                if path.suffix == ".md":
+                    store_versioned_text(path, markdown(report), "Rà cách kể")
+                else:
+                    store_versioned_json(path, report, "Rà cách kể")
+                print(path)
         elif args.action == "post-insights":
             from post_insights import post_insights
 

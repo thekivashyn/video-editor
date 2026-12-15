@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parent / "assets"
 LIBRARY = ROOT / "library"
 AUDIO = ("music", "sfx", "ambience")
 NOTES = {
+    "background": "Chưa rà xong tiếng loa, nhạc hoặc thoại lọt vào mic trong cảnh thử.",
     "camera": "Khớp tệp camera đã rà. Nghe lại nhạc lọt vào hiện trường, chưa xác nhận quyền thương mại.",
     "original": "Âm thanh do engine tạo.",
     "cc0": "Nguồn công bố CC0. Giữ hồ sơ và kiểm tra cảnh báo khi đăng.",
@@ -26,7 +27,7 @@ NOTES = {
     "missing": "Không tìm thấy tệp.",
     "declared": "Có hồ sơ do người dựng khai báo. Đối chiếu chứng từ trước khi đăng.",
 }
-BLOCKED = {"platform", "unknown", "changed", "missing"}
+BLOCKED = {"platform", "unknown", "changed", "missing", "background"}
 
 
 def checksum(path):
@@ -190,7 +191,10 @@ def audit(project, folder):
                 found = by_digest.get(digest)
                 if track == "field_audio":
                     entry.update({k:item.get(k) for k in ("source", "in", "out", "at", "role", "shot")})
+                if track == "voiceover" and item.get("ai_preset"):
+                    entry.update(preset=item["ai_preset"], model=item.get("ai_model"))
                 if (path in known and known[path] != digest or
+                        track == "voiceover" and item.get("ai_preset") and item.get("source_sha256") != digest or
                         track == "field_audio" and item.get("source_sha256") not in (None, digest)):
                     status = "changed"
                 elif found:
@@ -209,6 +213,26 @@ def audit(project, folder):
                 else:
                     status = "unknown"
             rows.append({**entry, "status": status, "check": NOTES[status]})
+    # A product test is camera audio on a video clip, not an added field track.
+    # A listening note applies to one precise cut of the reviewed recording.
+    for index, clip in enumerate(project.get("clips", []), 1):
+        for check in clip.get("test_audio", []):
+            path = (folder / clip["file"]).resolve()
+            status, detail = "missing", ""
+            if path.is_file():
+                if path not in cache:
+                    cache[path] = checksum(path)
+                if (check["sha256"] != cache[path] or check["source"] != path.name
+                        or any(check[k] != clip[k] for k in ("in", "out"))):
+                    status = "changed"
+                elif check.get("background") == "clear":
+                    status = "camera"
+                else:
+                    status = "background"
+                    detail = check.get("background") or ""
+            rows.append({**check, "track": "test_audio", "index": index, "file": clip["file"],
+                         "status": status, "check": f"{check['label']} · {check['in']:g}–{check['out']:g}s · "
+                         + (detail or NOTES[status])})
     blocked = [row for row in rows if row["status"] in BLOCKED and
                (row["track"] != "voiceover" or row["status"] != "unknown")]
     return {"platform": platform, "tracks": rows, "needs_review": len(blocked),
@@ -245,6 +269,8 @@ def inspect_timeline(path, *, dest=None, clean=None, strict=False):
         if not project.pop("music", None):
             raise ValueError("Timeline đã không có nhạc lót.")
         project.pop("music_changes", None)
+        from finishing import reset_finish
+        reset_finish(project)
         project["export_episode"] = (project.get("export_episode") or path.parent.name) + "-no-music"
         store_timeline(clean, project)
         print(f"Đã bỏ lớp music, giữ tiếng camera, lời đọc và SFX. Nghe lại các lớp có thể chứa nhạc · {clean}")

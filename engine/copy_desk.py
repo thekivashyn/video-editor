@@ -92,7 +92,46 @@ def string_list(option, key):
     return value
 
 
-def choose_copy(options, *, action, claims, claim_ids, channel, seconds_available, previous, question, stage):
+def held_terms(text, terms):
+    """Match explicit editorial holds. Keep SKU suffixes and Vietnamese accents distinct."""
+    def key(value):
+        value = unicodedata.normalize("NFKC", value).casefold()
+        value = re.sub(r"(?<=\d)[.,\s](?=\d{3}(?!\d))", "", value)
+        value = re.sub(r"(?<=\d)\s+(?=mah\b|ghz\b|hz\b|mm\b|cm\b|db\b)", "", value)
+        return " ".join(re.findall(r"[^\W_]+", value))
+
+    line = key(text)
+    result = []
+    for term in terms:
+        needle = key(term)
+        if not needle:
+            raise ValueError("hold_terms cần cụm chữ hoặc mã sản phẩm.")
+        if contains_phrase(line, needle):
+            result.append(term)
+    return result
+
+
+def check_authored(text, terms, label):
+    if terms and (held := held_terms(text, terms)):
+        raise ValueError(f"{label} còn chi tiết chờ xác minh · " + ", ".join(held))
+
+
+def hook_notes(text, earlier=()):
+    """Editorial cues only. The image or sound may carry the entire opening."""
+    line = normalize(text)
+    notes = []
+    if any(contains_phrase(line, phrase) for phrase in (
+            "xem đến cuối", "xem hết video", "đừng lướt", "đừng bỏ qua", "cái kết bất ngờ",
+            "comment để nhận", "thả tim để", "đố bạn dám", "bạn sẽ không tin")):
+        notes.append("Thử mở thẳng bằng thao tác hoặc kết quả thay cho lời giữ người xem.")
+    terms = words(line)
+    if terms and any(terms == words(old) for old in earlier):
+        notes.append("Câu mở đã dùng. Thử một câu hỏi khác có cảnh trả lời riêng.")
+    return notes
+
+
+def choose_copy(options, *, action, claims, claim_ids, channel, seconds_available, previous, question, stage,
+                hold_terms=(), spoken=False, earlier_hooks=None):
     """Return a renderable text/subline pair or silence, with per-alternative decisions."""
     if not isinstance(options, list) or not options:
         raise ValueError('copy cần ít nhất một phương án; dùng {"text": ""} để chủ động để trống.')
@@ -126,6 +165,8 @@ def choose_copy(options, *, action, claims, claim_ids, channel, seconds_availabl
         reasons = []
         row = {"index": i, **selected, "reasons": reasons}
         trace["alternatives"].append(row)
+        if hold_terms and (held := held_terms(line, hold_terms)):
+            reasons.append("Chi tiết chờ xác minh · " + ", ".join(held))
         if channels and channel not in channels:
             reasons.append("Khác kênh.")
         if action.get("reviewed") is not True:
@@ -161,7 +202,8 @@ def choose_copy(options, *, action, claims, claim_ids, channel, seconds_availabl
             reasons.append("Câu quảng cáo chung hoặc khẳng định quá mức.")
         read = reading_seconds(selected)
         row["read_seconds"] = round(read, 2)
-        if read > seconds_available + 1e-6:
+        # Speech is timed from the rendered waveform rather than screen reading speed.
+        if not spoken and read > seconds_available + 1e-6:
             reasons.append("Quá thời gian đọc trên cảnh.")
         terms = set(words(selected["text"]))
         overlap = [len(terms & old) / max(1, len(terms | old)) for old in history]
@@ -173,6 +215,12 @@ def choose_copy(options, *, action, claims, claim_ids, channel, seconds_availabl
         topical = len(terms & topic) / max(1, len(topic))
         fit = form in PREFERRED_FORMS.get(channel, {}).get(stage, set())
         score = 2 * bool(channels) + bool(anchors) + bool(claim) + .75 * fit + topical - 2 * max(overlap[-2:], default=0)
+        if stage == "hook" and earlier_hooks is not None:
+            notes = hook_notes(selected["text"], earlier_hooks)
+            # Prefer a cue a viewer can actually check against this reviewed shot.
+            grounded = bool(anchors or terms & shot_terms)
+            score += .5 * grounded - 2 * len(notes)
+            row.update(hook_notes=notes, matches_shot=grounded)
         row["score"] = round(score, 4)
         if score > best_score:
             best, best_score, trace["selected_index"] = selected, score, i

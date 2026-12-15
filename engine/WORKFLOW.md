@@ -1,5 +1,7 @@
 # Dựng theo nội dung và khung xuất
 
+[Cân sáng, phóng thao tác, cân âm và so hai phiên bản](HAU-KY.md) · [Phòng hậu kỳ](../local/post-production/edits/2026-12-14/compare-v01.html)
+
 [Mở bàn so sánh Ô Trấn](../local/vochongconhau/edits/o-tran-da-khung/desk-v01.html) · [Xem brief 4 cảnh](../local/vochongconhau/edits/o-tran-da-khung/brief-v01.json) · [Dựng TikTok và series sản phẩm](README.md)
 
 ## Chọn âm thanh và đồ họa
@@ -92,7 +94,7 @@ Trong `direction-vNN.json`, xem `rhythm`, `trim_decision` của từng ứng vi�
 Đọc yêu cầu về khán giả, điều cần thấy hoặc nghe, nơi phát, tỷ lệ và thời lượng trước khi chọn cảnh. Tách ba thông tin dưới đây.
 
 - `platform` thuộc intake, quyết định thư mục và giới hạn. `tiktok` mặc định 9:16 và `direct` yêu cầu ít nhất 30 giây. `youtube` và `local` mặc định 16:9, có thể dựng từ một cảnh. Dùng `local` cho phim riêng, bản thử nhiều khung hoặc kênh chưa có hồ sơ.
-- `profile` thuộc brief, quyết định ưu tiên khi chọn cảnh và phối tiếng. Khi bỏ trống, TikTok dùng `product`, YouTube và local dùng `freeform`. Affiliate luôn cần `product`, ít nhất 30 giây, hồ sơ `research` và nguồn cho nhận định.
+- `profile` thuộc brief, quyết định ưu tiên khi chọn cảnh và phối tiếng. Khi bỏ trống, trên TikTok và YouTube, `tri-lowtech` dùng `product`, `u40saphuu` dùng `tutorial` và `vochongconhau` dùng `vlog`. Kênh khác dùng `product` cho TikTok và `freeform` cho YouTube. Dự án local mặc định `freeform`. Brief TikTok cũ mở bằng hook và có proof vẫn vào nhánh sản phẩm. Affiliate luôn cần `product`, ít nhất 30 giây, hồ sơ `research` và nguồn cho nhận định.
 - `aspect` thuộc brief hoặc cut. Dùng `--aspects` khi cần cùng một đoạn dựng ở nhiều tỷ lệ. Đặt khung chính đầu tiên. Kiểm tra yêu cầu của nơi phát trước khi chọn khung phụ.
 
 Chạy `sh engine/edit.sh profiles` hoặc `sh engine/edit.sh profiles --json` để lấy cấu hình trực tiếp từ engine.

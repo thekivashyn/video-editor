@@ -111,6 +111,12 @@ def source_picture(ffmpeg, file, at, clip, local_frame=None, *, aspect="9:16"):
 
     width, height = canvas_size(aspect, 4)
     filters = list(frame_geometry(clip, width, height))
+    if "screen_lens" in clip:
+        from finishing import lens_filter
+        filters = [lens_filter(clip["screen_lens"], width, height, *filters, "ref")]
+    if "tone_shift" in clip:
+        from finishing import tone_filter
+        filters.append(tone_filter(clip["tone_shift"]))
     if clip.get("stabilization") and local_frame is not None:
         from stabilize import transform
         filters.append(transform(clip, width, height, local_frame))
@@ -278,6 +284,12 @@ def screen_export(timeline_path, export_path, *, ffmpeg="ffmpeg", ffprobe="ffpro
                 marked.setdefault(cursor + local, []).append(label)
         if "frame_selection" in candidate:
             mark(candidate["frame_selection"]["action_frame"], "camera_action")
+        for check in direction.get("product_test", {}).get("checks", []):
+            if check["index"] == i:
+                first = math.ceil((check["start"]-cursor/FPS)*FPS-1e-6)
+                last = math.ceil((check["end"]-cursor/FPS)*FPS-1e-6)-1
+                for index in {first, (first+last)//2, last}:
+                    mark(index, "product_test")
         if transition := clip.get("incoming_transition"):
             validate_transition(transition, i, FPS)
             length = transition["frames"]
@@ -515,7 +527,27 @@ def screen_export(timeline_path, export_path, *, ffmpeg="ffmpeg", ffprobe="ffpro
             elif len(windows) < 2 or statistics.median(w["source_match"] for w in windows) < 0.55:
                 note(human, "listen_to_source", a, b,
                      "Nghe A/B đoạn raw với MP4; tiếng trong bản mix chưa khớp nguồn đủ rõ để xác nhận tự động.")
-    return {"timeline": str(timeline_path), "timeline_sha256": hashlib.sha256(document).hexdigest(),
+    tests = {}
+    master = timeline.get("finishing")
+    if master:
+        from finishing import levels as measure_master, validate_mix
+        validate_mix(timeline)
+        actual = measure_master(export_path, ffmpeg) if has_audio else {}
+        tests["finishing"] = dict(master, decoded=actual)
+        expected = master["preview_aac"]["lufs"]
+        if actual.get("true_peak") is not None and actual["true_peak"] > -1.0:
+            note(findings, "true_peak", 0, cursor/FPS, "Đỉnh âm sau AAC vượt -1 dBTP. Rà lại mức âm.")
+        if expected is not None and (actual.get("lufs") is None or abs(expected-actual["lufs"]) > .5):
+            note(findings, "mix_level", 0, cursor/FPS, "Độ lớn bản xuất lệch so với bản phối thử. Rà lại tiếng.")
+    if plan := direction.get("product_test"):
+        if master:
+            plan = {**plan, "checks": [
+                dict(c, expected_db=c["expected_db"] + master["gain_db"]) if c.get("sound") else c
+                for c in plan["checks"]]}
+        from product_test import screen_test
+        tests["product_test"] = screen_test(plan, clips, spans, mix, timeline_path.parent,
+                                            ffmpeg, note, findings, human)
+    return {**tests, "timeline": str(timeline_path), "timeline_sha256": hashlib.sha256(document).hexdigest(),
             "export": str(export_path), "aspect": aspect, "duration": cursor/FPS, "decoded_frames": cursor, "shots": spans,
             "cuts": cuts, "audio_proof": proof, "field_checks": field_checks,
             "mix_audio": {"mono_sample_rate": AUDIO_RATE,
@@ -555,7 +587,12 @@ def repair_screening(timeline_path, report, output_path):
             raise ValueError("Cách sửa chưa có trong bộ duyệt.")
         actions.append(action)
     if actions:
-        from edit import store_versioned_json
-
+        from edit import get_tool, store_versioned_json
+        if "finishing" in timeline:
+            from finishing import prepare, reset_finish
+            profile = timeline["finishing"]["profile"]
+            reset_finish(timeline)
+            direction = load_direction(timeline_path) or {"delivery": {"profile": profile}}
+            prepare(timeline, output_path, direction, get_tool("ffmpeg"))
         store_versioned_json(output_path, timeline, "Timeline đã sửa")
     return actions

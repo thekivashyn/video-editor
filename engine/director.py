@@ -16,7 +16,8 @@ from transcript import bind_lines, conform, load_transcripts
 
 STAGES = {"hook", "context", "proof", "detail", "close"}
 CLIP_FIELDS = ("zoom", "anchor_x", "anchor_y", "fit", "screen_blur", "grade_lut",
-               "chroma_denoise", "fade_in", "fade_out", "mute_source", "stabilize", "wind_filter")
+               "chroma_denoise", "fade_in", "fade_out", "mute_source", "stabilize", "wind_filter",
+               "screen_focus", "finish_lock")
 
 
 def text_field(value, name):
@@ -225,6 +226,10 @@ def select_scene(beat, takes, chosen, preferences, minimum_frames, previous=None
                  + 0.03 * bool(prefer & tags) - 0.05 * bool(avoid & tags))
         result = {"take": take, "score": score,
                   "eligible": take["usable_for_beat"] and take["frames"] >= minimum_frames}
+        if stage == "hook" and candidate["source"] in preferences.get("_still_sources", ()):
+            result["opening_still"] = True
+            if has_alternative:
+                result["score"] -= .4
         if previous is not None:
             used = sum(max(0, min(candidate["out"], end) - max(candidate["in"], start))
                        for start, end in previous.get(candidate["source"], []))
@@ -232,12 +237,19 @@ def select_scene(beat, takes, chosen, preferences, minimum_frames, previous=None
             result["previous_overlap_fraction"] = round(fraction, 5)
             if has_alternative and not beat.get("allow_reuse"):
                 result["score"] -= 0.12 * fraction
+            if stage == "hook" and preferences.get("story_edit"):
+                end = min(candidate["out"], candidate["in"] + 3)
+                seen = sum(max(0, min(end, right) - max(candidate["in"], left))
+                           for left, right in previous.get(candidate["source"], []))
+                result["opening_reuse_seconds"] = round(seen, 4)
+                if has_alternative and not beat.get("allow_reuse"):
+                    result["score"] -= .25 * seen / (end - candidate["in"])
         ranked.append(result)
     ranked.sort(key=lambda result: (result["eligible"], result["score"]), reverse=True)
     return ranked[0]["take"]["candidate"], ranked
 
 
-def plan_sequence(beats, measured, preferences, minimum, target, previous=None, *, width=128, maximum=None):
+def plan_sequence(beats, measured, preferences, minimum, target, previous=None, *, width=128, maximum=None, test=None):
     """Keep several complete-cut possibilities open until the final beat.
 
     Bounds use integer output frames. With two hard bounds, track discrete
@@ -298,7 +310,8 @@ def plan_sequence(beats, measured, preferences, minimum, target, previous=None, 
         def priority(state):
             repeated, score, elapsed, _ = state
             gap = max(0, elapsed + shortest - target, target - elapsed - longest) if target else 0
-            return round(repeated, 6), gap, -score
+            coverage = test.rank(state[3]) if test else ()
+            return (*coverage, round(repeated, 6), gap, -score)
 
         if not paths:
             if maximum is not None:
@@ -307,6 +320,8 @@ def plan_sequence(beats, measured, preferences, minimum, target, previous=None, 
         pruned |= len(paths) > width
         states = sorted(paths, key=priority)[:width]
     repeated, _, frames, picks = states[0]
+    if test and (issues := test.assess(picks)["issues"]):
+        raise ValueError(" ".join(issues))
     return picks, {"minimum_frames": minimum, "target_frames": target, "frames": frames,
                    **({"maximum_frames": maximum} if maximum is not None else {}),
                    "unrequested_reuse_seconds": round(repeated, 6), "pruned": pruned}
@@ -355,7 +370,7 @@ def resolve_tracked_pointer(cue, shot, sources, ffmpeg, fps, frame_geometry, asp
             "visible_fraction": round(sum(r["end"] - r["start"] for r in ranges) / length, 4)}
 
 
-def scene_copy(beat, take, brief, channel, duration, previous, decisions, *, fps=30, timing=None):
+def scene_copy(beat, take, brief, channel, duration, previous, decisions, *, fps=30, timing=None, earlier_hooks=None):
     from caption_art import caption_look
     from copy_desk import choose_copy
 
@@ -379,7 +394,8 @@ def scene_copy(beat, take, brief, channel, duration, previous, decisions, *, fps
             chosen, report = choose_copy(cue.pop("copy"), action=take, claims=brief.get("claims", []),
                                          claim_ids=beat.get("claims", []), channel=channel,
                                          seconds_available=available, previous=previous,
-                                         question=brief["question"], stage=beat["stage"])
+                                         question=brief["question"], stage=beat["stage"],
+                                         hold_terms=brief.get("hold_terms", []), earlier_hooks=earlier_hooks)
             decisions.append({"shot": beat["id"], "source_file": take["source"], "source_in": take["in"],
                               "source_out": take["out"], "decision": report})
             if chosen is None:
@@ -411,11 +427,17 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
     from intent import resolve_notes
 
     brief = read_object(brief_path)
+    from copy_desk import string_list, check_authored
+    holds = string_list(brief, "hold_terms")
     intake_path = (brief_path.parent / text_field(brief.get("intake"), "intake")).resolve()
     intake = read_object(intake_path)
     platform = delivery_platform(intake)
     profile = resolve_profile(brief, intake)
-    legacy = platform == "tiktok" and "profile" not in brief and variant is None
+    from product_test import ProductTest
+    test = ProductTest(brief["product_test"], fps) if "product_test" in brief else None
+    if test and profile != "product":
+        raise ValueError("product_test dùng với profile product.")
+    legacy = platform == "tiktok" and profile == "product" and "profile" not in brief and variant is None
     aspect = delivery_aspect({"platform": platform, "aspect": variant or brief.get("aspect", delivery_aspect(intake))})
     if profile != "product":
         brief.setdefault("question", brief.get("title") or brief.get("goal") or intake.get("brief"))
@@ -435,6 +457,20 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
             raise ValueError("max_duration quá ngắn so với số frame tối thiểu.")
     previous = (previous_source_intervals(brief["previous_timelines"], brief_path.parent, intake_path, intake["sources"])
                 if "previous_timelines" in brief else None)
+    preferences = dict(brief.get("preferences", {}))
+    earlier_hooks = None
+    if profile == "product" and platform == "tiktok" and intake["channel"] == "tri-lowtech":
+        from story_review import past_hooks
+        # Reproduce old, versioned cuts without silently changing their ranking.
+        existing = cut_path.with_name(cut_path.name.replace("cut-", "direction-", 1))
+        default = not existing.exists() or read_object(existing).get("story_edit") is True
+        enabled = brief.get("story_edit", default)
+        if type(enabled) is not bool:
+            raise ValueError("story_edit cần true hoặc false.")
+        preferences["story_edit"] = enabled
+        if enabled:
+            preferences["_still_sources"] = {s["file"] for s in intake["sources"] if s.get("still_source")}
+            earlier_hooks = past_hooks(brief_path.parent, brief.get("previous_timelines", []))
     beats = prepare_beats(brief, intake, brief_path.parent, profile)
     tracks = load_transcripts(brief, intake, brief_path.parent)
     durations = {s["file"]: s["duration"] for s in intake["sources"]}
@@ -496,10 +532,27 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
                               ffmpeg=ffmpeg, probe=probe_once, fps=fps, proof_levels=proof_levels,
                               profile=None if legacy else profile, aspect=aspect, record_indices=variant is not None,
                               locked_index=locked[beat["id"]] if locked is not None else None) for beat in beats]
+    if test:
+        for beat, takes in zip(beats, measured):
+            for take in takes:
+                candidate = take["candidate"]
+                if not take["usable_for_beat"] or not test.sound(candidate):
+                    continue
+                # An unrelated click elsewhere in the shot must not qualify a silent test.
+                checks = [c for c in test.checks if c.get("sound") and test.covers(candidate, c)]
+                missing_signal = any(not (levels := proof_levels(c)) or levels["peak_dbfs"] < -58
+                                     or levels["duration"] + .04 < c["out"]-c["in"] for c in checks)
+                if (missing_signal or candidate.get("mute_source", beat.get("mute_source"))
+                        or candidate.get("audio_role", beat.get("audio_role")) == "speech"):
+                    take["usable_for_beat"] = False
+                    take["warnings"].append("Phép thử cần tiếng camera rõ và không chồng lời.")
+            if not any(t["usable_for_beat"] for t in takes):
+                raise ValueError(f"Rà lại tiếng camera cho phép thử ở {beat['id']}.")
     longest = [max(t["frames"] for t in takes if t["usable_for_beat"]) for takes in measured]
     remaining = sum(longest)
     validate_minimum_duration(requirements["min_duration"], remaining, fps=fps, label=cut_path.name)
-    picks, sequence = plan_sequence(beats, measured, brief.get("preferences", {}), needed, target, previous, maximum=maximum)
+    picks, sequence = plan_sequence(beats, measured, preferences, needed, target, previous,
+                                    maximum=maximum, test=test)
     explain = not legacy or maximum is not None or from_notes or target is not None or any(len(b["candidates"]) > 1 for b in beats)
     if sequence["unrequested_reuse_seconds"] and from_notes:
         conflicts = [beat["id"] for i, (beat, take) in enumerate(zip(beats, picks))
@@ -512,7 +565,7 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
         purpose = text_field(beat.get("purpose"), f"mục đích của {beat['id']}")
         remaining -= max_frames
         required_here = max(1, needed - remaining)
-        _, ranked = select_scene(beat, takes, chosen, brief.get("preferences", {}), required_here, previous)
+        _, ranked = select_scene(beat, takes, chosen, preferences, required_here, previous)
         local_rank = next(i for i, row in enumerate(ranked) if row["take"]["candidate"] is selected)
         # The selected take must stay first for screening and existing direction readers.
         ranked.insert(0, ranked.pop(local_rank))
@@ -523,6 +576,8 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
         for key in ("audio_role", "effects", "avoid", "pointer_avoid", "sound_accent", "incoming_transition"):
             if key in selected or key in beat:
                 shot[key] = deepcopy(selected.get(key, beat.get(key)))
+        if test and test.sound(selected):
+            shot["audio_role"] = "proof"
         subject = ranked[0]["take"].get("output_focus_box")
         if (profile in {"vlog", "montage", "action"} and shot.get("fit") == "contain"
                 and ranked[0]["take"].get("framing") and shot["role"] != "screen"):
@@ -530,7 +585,7 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
         if "avoid" not in shot and subject:
             shot["avoid"] = [subject]
         scene_copy(beat, selected, brief, intake["channel"], ranked[0]["take"]["frames"] / fps, intents, copy_review,
-                   fps=fps, timing=timing)
+                   fps=fps, timing=timing, earlier_hooks=earlier_hooks)
         if explain:
             ranked[0]["selection"] = {"local_rank": local_rank + 1, "reuse_seconds": round(clip_overlap(selected, chosen), 6),
                                        "allow_reuse": beat.get("allow_reuse", False)}
@@ -602,6 +657,11 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
     # Keep subject/label geometry until the asset planner has placed the PNGs.
     edit = {"caption_style": brief.get("caption_style", "editorial"), "shots": shots, "captions": captions,
             "export_episode": text_field(brief.get("episode", intake.get("episode")), "episode")}
+    if holds:
+        edit["hold_terms"] = holds
+        for cue in captions:
+            check_authored(" ".join(cue.get(k, "") for k in ("label", "text", "subline")),
+                           holds, f"Chữ ở {cue['shot']}")
     if variant:
         edit["export_episode"] += "-" + variant.replace(":", "x")
     if requirements["min_duration"] is not None:
@@ -657,6 +717,10 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
     prepare_wind(brief, edit, audio_review, sources, profile, ffmpeg)
     trace = {"question": question, "takeaway": answer, "duration": frames / fps,
              "claims": list(claims.values()), "shots": report, "captions": caption_review, "sound": audio_review}
+    if earlier_hooks is not None:
+        trace["story_edit"] = True
+    if test:
+        trace["product_test"] = test.finish(chosen, edit, audio_review, sources)
     if tracks or transcript["cues"]:
         trace["transcript"] = transcript
     if pacing:
@@ -691,6 +755,6 @@ def build_direction(brief_path, cut_path, *, ffmpeg, probe, fps, measure_caption
                                      claim_ids=[key for beat, take in zip(beats, chosen) if take.get("reviewed") is True
                                                 for key in beat.get("claims", [])],
                                      channel=intake["channel"], seconds_available=60, previous=intents,
-                                     question=question, stage="post")
+                                     question=question, stage="post", hold_terms=holds)
         trace["post_copy"] = {"draft": post["text"] if post else None, "decision": decision}
     return edit, intake_path, requirements, trace

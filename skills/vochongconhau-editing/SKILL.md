@@ -5,6 +5,8 @@ description: Dựng vlog du lịch cho kênh vochongconhau. Dùng để chọn c
 
 # Dựng vlog du lịch cho vochongconhau
 
+Chạy [hậu kỳ](../../engine/HAU-KY.md) sau khi chốt thoại. So cùng mốc ở mặt người, vùng tối ven nước và biển hiệu sáng. Dùng `finish_lock: true` ở cảnh cần giữ chênh sáng có chủ ý. Nghe hai phía từng mốc `continuity`, nhất là câu nói vắt qua điểm cắt. Với bản ngang, phân tích lại trên khung YouTube.
+
 Với brief vlog cầm tay mới, đặt `"stabilize": "auto"` và `"wind_filter": "auto"`. Kiểm tra mặt và người đi sát mép khi qua cầu hoặc lên xuống bậc. So tiếng gốc và bản xuất ngay lúc gió tạt và khi vừa dứt gió. Giữ tiếng cười, giọng trầm và nhịp thở. Nếu lời mỏng, xem lại `highpass` của câu rồi nghe lại. [Quy trình chống rung và lọc gió](../../engine/WORKFLOW.md#chống-rung-và-lọc-gió)
 
 Khi dùng `direct`, nghe và chọn câu đối đáp hoặc tiếng hiện trường trước. Cho lời vào sớm qua `field_audio.lead` hoặc để tiếng cười, tiếng bước chân kéo qua cảnh kế khi đúng bối cảnh. Với cảnh rộng và cảnh nối đã xem, cân nhắc `smart_trim.duration` hoặc một chuỗi `smart_trim.beats`. Giữ khoảnh khắc tàu qua cầu, hai người quay lại hoặc chạm tay bằng `keep`. Kiểm tra hướng đi, mặt người, nhịp thở và nhạc lọt vào mic. [Xem cách dựng Ô Trấn](../../engine/WORKFLOW.md#cắt-theo-phách-và-nối-tiếng-camera)

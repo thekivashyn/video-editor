@@ -26,7 +26,10 @@
 !/engine/*.md
 !/engine/library.html
 !/engine/compare.html
+!/engine/audition.html
+!/engine/voice_gallery.html
 !/engine/review_desk.html
+!/engine/review_room.html
 !/engine/demo.json
 !/engine/demo-notes.json
 !/engine/tests/

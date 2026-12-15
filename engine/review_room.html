@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src 'self' file:; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>Phòng hậu kỳ</title>
+<style>
+*{box-sizing:border-box}body{background:#101413;color:#f4f4ed;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;margin:0;--muted:#a0afa9;--hi:#ccf69b;--line:#2c3532;color-scheme:dark}
+main{margin:auto;width:min(1280px,94vw)}header,.line,nav button,.row{display:flex;align-items:center;gap:14px}header{height:78px;border-bottom:1px solid var(--line);justify-content:space-between;margin-bottom:26px}
+h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.5px}h2{font-size:clamp(26px,2.6vw,39px);letter-spacing:-1px;line-height:1.16;margin:6px 0 14px}p{color:#c1cdc8;line-height:1.6}small,time,.mono,h3{font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--muted);font-variant-numeric:tabular-nums}h3{text-transform:uppercase;letter-spacing:1.4px;margin-bottom:12px}
+svg{display:block}button,a{color:inherit;font:inherit;text-decoration:none;background:transparent;border:0;cursor:pointer;text-align:left;padding:0;border-radius:10px;transition:background .15s}button:hover,a:hover{background:#25312e}button:focus-visible,a:focus-visible{outline:2px solid var(--hi)}
+.layout{display:grid;grid-template-columns:22% minmax(250px,1fr) 33%;gap:clamp(17px,2.5vw,42px);padding-bottom:30px}
+nav button{width:100%;padding:10px 9px;gap:12px;border:1px solid transparent;margin-bottom:6px}nav img{height:82px;width:53px;border-radius:6px;object-fit:cover;background:#080909}nav span{display:grid;gap:4px}nav b{font-size:15px}nav button[aria-pressed=true]{background:#1d2b23;border-color:#445b41}nav button[aria-pressed=true] b,#channel,.lit{color:var(--hi)}nav small{font-size:11px}
+.stage{display:flex;flex-direction:column;align-items:center;gap:14px;min-width:0}.player{display:grid;width:100%;place-items:center;border:1px solid var(--line);border-radius:17px;overflow:hidden;background:#080b0a;min-height:280px;height:clamp(375px,calc(100dvh - 218px),740px)}video{grid-area:1/1;display:block;max-height:100%;max-width:100%;height:100%;width:100%;object-fit:contain;min-width:0;min-height:0}video[hidden]{display:none}
+.switch{padding:4px;background:#202725;border:1px solid var(--line);border-radius:12px;display:flex;width:min(100%,325px)}.switch button{font-weight:600;padding:9px 12px;text-align:center;flex:1;border-radius:8px;white-space:nowrap}.switch button[aria-pressed=true]{background:var(--hi);color:#122013}
+aside{padding-top:2px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:21px 0;border-block:1px solid var(--line);padding:14px 0}.stats strong{display:block;font-size:20px;letter-spacing:-.5px}.row{padding:10px 12px;border-radius:7px;gap:17px;width:100%}.row[aria-current=true]{background:#202c26}.row[aria-current=true] time{color:var(--hi)}
+#channel{letter-spacing:.7px;text-transform:uppercase;font-weight:600}#link{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border:1px solid #4b5953;margin:20px 0 10px;font-weight:600}#checks{display:block}#error{color:#ffc697}#source{color:var(--muted);overflow-wrap:anywhere}#hint{margin-top:20px;padding:18px 6px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}.status{font-size:13px;color:var(--muted)}
+@media(max-width:980px){.layout{grid-template-columns:1fr 1fr}.library{grid-column:1/-1}nav{display:flex;overflow:auto;gap:5px}nav button{min-width:220px;margin:0}nav img{height:54px;width:40px}.library h3,#hint{display:none}header{height:64px;margin-bottom:16px}.player{height:min(650px,65dvh)}}
+@media(max-width:670px){.layout{grid-template-columns:100%;gap:20px}main{width:92vw}nav button{min-width:207px;padding:7px}.status{font-size:11px}.player{height:min(60dvh,150vw)}.stage{gap:9px}h1{font-size:18px}.line{gap:10px}header{margin-bottom:12px}.stats{margin:16px 0}.stage small{display:none}}
+</style>
+<main>
+<header><div class="line"><svg width="31" height="31" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#ccf69b"/><path d="M7 18h3l3-10 5 16 3-12 2 6h3" stroke="#152515" stroke-linejoin="round" stroke-width="2.3" fill="none"/></svg><h1>Phòng hậu kỳ</h1></div><span class="status" id="status"></span></header>
+<div class="layout">
+<div class="library"><h3>Chọn tập</h3><nav id="nav" aria-label="Chọn tập"></nav>
+<p id="hint">Chọn mốc bên phải, rồi bấm <b>Trước</b> hoặc <b>Sau</b> để đổi bản tại cùng thời điểm. Khi video đang chạy, dùng phím 1 và 2 để đổi nhanh.</p></div>
+<section class="stage">
+<div class="player"><video id="a" aria-label="Trước hậu kỳ" controls playsinline preload="auto" hidden></video><video id="b" aria-label="Sau hậu kỳ" controls playsinline preload="auto"></video></div>
+<div class="switch"><button id="prev">1  ·  Trước</button><button id="next">2  ·  Sau</button></div>
+<small id="source"></small><p id="error" role="alert"></p>
+</section>
+<aside><small id="channel"></small><h2 id="title"></h2><p id="note"></p>
+<div class="stats"><div><strong id="count"></strong><small>cảnh</small></div><div><strong id="level"></strong><small>LUFS sau</small></div><div><strong id="peak"></strong><small>dBTP sau</small></div></div>
+<h3>Mốc so sánh</h3><div id="points"></div>
+<a id="link">Mở bàn duyệt chi tiết <span>↗</span></a><small id="checks"></small>
+</aside></div>
+</main>
+<script type="application/json" id="episodes">__EPISODES__</script>
+<script>
+const $=id=>document.getElementById(id), items=JSON.parse($("episodes").textContent);
+const players=[$("a"),$("b")],buttons=[$("prev"),$("next")];
+let active=1,episode,selected=0;
+const set=(id,text)=>$(id).textContent=text;
+const pad=n=>String(n).padStart(2,"0");
+function time(sec){const cs=Math.round(sec*100);return pad(Math.floor(cs/6000))+":"+pad(Math.floor(cs/100)%60)+"."+pad(cs%100)}
+function node(tag,label){let e=document.createElement(tag);e.textContent=label||"";return e}
+function mark(){Array.from($("points").children).forEach((r,i)=>r.setAttribute("aria-current",i===selected))}
+function jump(i){
+  selected=i;mark();
+  for(const p of players){p.pause();p.currentTime=episode.points[i][0]}
+}
+function pick(i){
+  if(i===active)return;
+  const player=players[active],v=players[i],running=!player.paused;
+  player.pause();v.volume=player.volume;v.muted=player.muted;v.playbackRate=player.playbackRate;
+  v.currentTime=player.currentTime;player.hidden=true;v.hidden=false;active=i;
+  if(running)v.play().catch(()=>{if(v.error)error()});
+  reflect()
+}
+function reflect(){
+  buttons.forEach((b,k)=>b.setAttribute("aria-pressed",k===active));
+  set("source",(active?"Sau":"Trước")+"   ·   "+episode.width+" × "+episode.height+"   ·   "+time(episode.duration))
+}
+function error(){set("error","Kiểm tra đường dẫn MP4 trong thư mục exports.")}
+function choose(index){
+  episode=items[index];active=1;set("error","");
+  Array.from($("nav").children).forEach((b,k)=>b.setAttribute("aria-pressed",k===index));
+  players.forEach((v,k)=>{v.pause();v.hidden=k!==active;v.src=k?episode.after:episode.before;v.load()});
+  set("channel",episode.channel); set("title",episode.title);set("note",episode.note);
+  set("count",episode.count);set("level",episode.levels?.lufs??"—");set("peak",episode.levels?.true_peak??"—");
+  $("link").href=episode.desk;
+  set("checks",episode.alerts+" lỗi phát hiện  ·  "+episode.checks+" mốc cần duyệt");
+  $("points").replaceChildren();
+  episode.points.forEach(([sec,text],i)=>{
+    const r=node("button");r.className="row";r.append(node("time",time(sec)),node("span",text));
+    r.onclick=()=>jump(i);$("points").append(r)
+  });
+  jump(0);reflect()
+}
+items.forEach((e,i)=>{
+  let b=node("button"),cover=node("img"),label=node("span");
+  cover.src="data:image/jpeg;base64,"+e.image;cover.alt="";
+  label.append(node("b",e.channel),node("small",e.date),node("small",time(e.duration)+"  ·  "+e.count+" cảnh"));
+  b.append(cover,label);b.onclick=()=>choose(i);$("nav").append(b)
+});
+buttons.forEach((b,i)=>b.onclick=()=>pick(i));
+players.forEach((v,i)=>{v.onerror=error;v.onplay=()=>{if(active!==i)v.pause();else players[1-i].pause()}});
+document.addEventListener("keydown",e=>{if(!e.metaKey&&!e.altKey&&!e.ctrlKey&&["1","2"].includes(e.key))pick(+e.key-1)});
+set("status",items.length+" tập  ·  Bản xem thử");choose(0);
+</script></html>

@@ -1,10 +1,24 @@
 # Engine dựng video
 
+**[So trước và sau trên ba kênh](../local/post-production/edits/2026-12-14/compare-v01.html)** · [Hậu kỳ theo kênh và kiểm tra MP4](HAU-KY.md)
+
+Dùng `direct --finish` cho brief mới, `studio --mode full --finish` cho series đã chốt hook hoặc `finish` cho timeline có sẵn. Giữ bản trước để so cùng thời điểm.
+
+**[Nghe 30 giọng nam](../tiktok/tri-lowtech/edits/voice-lab/index.html)** · [Danh mục và nguồn](GIONG-NAM-VI.md) · [Viết lời, thử giọng và ghép theo cảnh](VOICEOVER.md)
+
 Engine chạy trên Mac, cắt footage theo timecode và xuất MP4 H.264/AAC 30 fps. Timeline JSON giữ lại điểm cắt để sửa phiên bản tiếp theo. Footage gốc nằm trong `raw/`.
 
 **[Dựng nhiều thể loại và tỷ lệ](WORKFLOW.md)** · [Xem cùng một cảnh dọc, ngang và vuông](../local/vochongconhau/edits/o-tran-da-khung/desk-v01.html)
 
 Chạy `sh engine/edit.sh profiles` để chọn cấu hình nội dung và khung xuất. [Hướng dẫn dựng theo câu SRT](WORKFLOW.md#cắt-theo-câu-thoại) dùng cho phỏng vấn và podcast. Các ví dụ TikTok bên dưới dùng khung 9:16. Với YouTube, xem [quy trình Vợ Chồng Có Nhau](../youtube/vochongconhau/AGENTS.md).
+
+## Tri Lowtech
+
+[Giữ trọn phép thử, so tiếng thật và rà đúng mã](TRI-LOWTECH.md) · [Bàn duyệt EK398S với hai đoạn nghe lặp](../tiktok/tri-lowtech/edits/ban-phim-ek398s/series/08-nghe-hai-goc/desk-v02.html)
+
+Đặt `product_test` trong brief hoặc từng góc của story card để `direct` và `studio` chọn cảnh có đủ bằng chứng. Ghi mã gần giống hoặc thông số đang chờ kiểm tra trong `hold_terms` trước khi chọn lời.
+
+Với đợt mới, [chọn cách mở và cảnh trả lời](TRI-LOWTECH.md#dựng-để-người-xem-thấy-kết-quả) bằng `previous_timelines` và `product_test.payoff`. Chạy `sh engine/edit.sh story-review <series.json> [<timeline-vNN.json> ...] --report <ra-cach-ke-v01.md>` để tìm những giây đầu đã dùng, phương án mở B và đoạn trùng dài nhất. Có thể đưa nhiều manifest theo thứ tự muốn so và chọn báo cáo JSON. Lệnh chỉ đọc các bản dựng đã lưu.
 
 ## Chống rung và lọc gió
 

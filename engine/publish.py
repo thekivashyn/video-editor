@@ -104,6 +104,12 @@ def make_queue(prepared, settings, *, affiliate):
             raise ValueError(f"Trạng thái Studio không hợp lệ cho {slug}.")
         record["status"] = status
         if status != "scheduled":
+            if "hold_terms" in project:
+                from copy_desk import check_authored, string_list
+                holds = string_list(project, "hold_terms")
+                check_authored(caption, holds, f"Caption đăng {slug}")
+                if product:
+                    check_authored(product["label"], holds, f"Nhãn giỏ của {slug}")
             disclosure = post.get("commercial_disclosure")
             if disclosure is not None and disclosure not in ("own_brand", "paid_partnership"):
                 raise ValueError(f"commercial_disclosure của {slug} cần là own_brand hoặc paid_partnership.")
@@ -137,6 +143,8 @@ def publish_pack(prepared, settings, output, check, *, affiliate):
             post["audio_sources"] = rights
             for warning in warnings(rights):
                 print(f"{path.name} · {warning}")
+            if any(row["status"] == "background" for row in rights["tracks"]):
+                raise ValueError(f"Cần rà tiếng nền lọt mic trên {path.name}. Xem các mốc test_audio trong rights.")
             if any(row["status"] in ("changed", "platform", "missing") or
                    (row["track"] == "music" and row["status"] == "unknown") for row in rights["tracks"]):
                 raise ValueError(f"Rà lại âm thanh của {path.name} bằng rights. Thay nguồn hoặc xuất bản bỏ nhạc lót.")
